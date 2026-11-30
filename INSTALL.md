@@ -1,13 +1,14 @@
-# Install the Tripo Studio MCP Skill
+# Install the Tripo Studio MCP Skills
 
-Codex, Claude Code, and Cursor use the same Skill and references. To call Studio tools, also [connect Tripo Studio MCP and authorize your account](#connect-to-tripo-studio-mcp).
+Codex, Claude Code, and Cursor share the same plugin package containing both Skills (`tripo-studio-mcp` for tool contracts and `tripo-studio-workflows` for verified end-to-end 3D production playbooks). To call Studio tools, also [connect Tripo Studio MCP and authorize your account](#connect-to-tripo-studio-mcp).
 
 ## Quick install with the Skills CLI
 
-With Node.js 22.20 or later, run this from your project directory:
+With Node.js 22.20 or later, run these from your project directory:
 
 ```sh
 npx skills add Tripo-Developer/Tripo-Studio-MCP --skill tripo-studio-mcp
+npx skills add Tripo-Developer/Tripo-Studio-MCP --skill tripo-studio-workflows
 ```
 
 The CLI can detect your current agent. To target a specific client, add
@@ -16,11 +17,11 @@ project, or add `-g` to install for your user account. Choose either
 the Skills CLI or the native plugin for each client to avoid duplicate
 Skill entries.
 
-The [Skills.sh entry](https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-mcp) and [ClawHub listing](https://clawhub.ai/tripo-ai/skills/tripo-studio-mcp) point to this GitHub repository and update automatically when a new release is tagged.
+The Skills.sh listings ([tripo-studio-mcp](https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-mcp), [tripo-studio-workflows](https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-workflows)) and ClawHub listings ([tripo-studio-mcp](https://clawhub.ai/tripo-ai/skills/tripo-studio-mcp), [tripo-studio-workflows](https://clawhub.ai/tripo-ai/skills/tripo-studio-workflows)) point to this GitHub repository and update automatically when a new release is tagged.
 
 Open a new session and follow [Verify the Skill](#verify-the-skill).
 Use `npx skills check` to check for updates and
-`npx skills update tripo-studio-mcp` to apply them. Use
+`npx skills update tripo-studio-mcp` (and `tripo-studio-workflows`) to apply them. Use
 `npx skills remove tripo-studio-mcp` to uninstall, adding `-g` if installed globally.
 
 The Skills CLI installs the instructions and references. Next, [connect Tripo
@@ -61,15 +62,17 @@ Restart Cursor or run **Developer: Reload Window**, then open **Customize** and 
 
 ## OpenClaw / ClawHub
 
-Install the published Skill from [ClawHub (`@tripo-ai`)](https://clawhub.ai/tripo-ai/skills/tripo-studio-mcp):
+Install the published Skills from ClawHub (`@tripo-ai`: [tripo-studio-mcp](https://clawhub.ai/tripo-ai/skills/tripo-studio-mcp) and [tripo-studio-workflows](https://clawhub.ai/tripo-ai/skills/tripo-studio-workflows)):
 
 ```sh
 openclaw skills install tripo-studio-mcp
+openclaw skills install tripo-studio-workflows
 # or with the ClawHub CLI
 npx clawhub install tripo-studio-mcp
+npx clawhub install tripo-studio-workflows
 ```
 
-For other compatible clients, install the entire [`skills/tripo-studio-mcp/`](skills/tripo-studio-mcp/) folder using the client's Skill installation instructions. Keep `SKILL.md` and `references/` together when installing or updating.
+For other compatible clients, install both [`skills/tripo-studio-mcp/`](skills/tripo-studio-mcp/) and [`skills/tripo-studio-workflows/`](skills/tripo-studio-workflows/) using the client's Skill installation instructions. Keep `SKILL.md` and `references/` together when installing or updating.
 
 ## Connect to Tripo Studio MCP
 

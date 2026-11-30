@@ -7,7 +7,9 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 NAME = "tripo-studio-mcp"
-SKILL = Path("skills") / NAME
+WORKFLOW_SKILL_NAME = "tripo-studio-workflows"
+SKILLS = (NAME, WORKFLOW_SKILL_NAME)
+MAX_WORKFLOW_ENTRY_LINES = 180
 MARKETPLACES = (
     ".agents/plugins/marketplace.json",
     ".claude-plugin/marketplace.json",
@@ -18,15 +20,41 @@ PUBLIC_HOSTS = {"studio.tripo3d.ai", "www.tripo3d.ai", "gltf-transform.dev",
 PUBLIC_EXACT_URLS = {
     "https://msapi.tripo3d.ai/mcp",
     "https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-mcp",
+    "https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-workflows",
     "https://clawhub.ai/tripo-ai/skills/tripo-studio-mcp",
+    "https://clawhub.ai/tripo-ai/skills/tripo-studio-workflows",
     "https://cursor.com/marketplace",
 }
 INTERNAL = re.compile(
     r"feishu\.cn|larksuite\.com|devops\.tripo3d\.ai|vast-internal\.com|"
     r"\b(?:env-forrest-mcp|env-creation|env-base)\b|\.svc\.cluster\.local|"
-    r"github\.com[:/]vast-enterprise(?:/|\b)",
+    r"github\.com[:/]vast-enterprise(?:/|\b)|BEGIN [A-Z ]*PRIVATE KEY",
     re.IGNORECASE,
 )
+WORKFLOW_FORBIDDEN_TOKENS = (
+    "element_extraction",
+    "detect_parts",
+    "decompose_image",
+    "generate_hd_model_image",
+    "generate_hd_model_multiview",
+    "generate_smart_mesh_image",
+    "generate_smart_mesh_multiview",
+    "split_model",
+    "AI 3D Lab",
+    "execution-plan.v4",
+    "rig_type: humanoid",
+    'rig_type: "humanoid"',
+    "topology: humanoid",
+)
+WORKFLOW_REQUIRED_HEADINGS = (
+    "## Goal & Exclusions",
+    "## Entry State & Resumption",
+    "## Canonical MCP Pipeline",
+    "## Verification Gates",
+    "## Pitfalls & Anti-Patterns",
+    "## Deliverable & Downstream Handoff",
+)
+WORKFLOW_REQUIRED_GATES = ("Machine Gate", "Approval Gate", "Blocking Gate")
 LINK = re.compile(r"\]\(<?([^\s)>]+)>?(?:\s+[\"'][^)]*[\"'])?\)")
 URL = re.compile(r"(?:https?://|(?<!:)//)[^\s<>\"'`\)\]]+", re.IGNORECASE)
 
@@ -47,6 +75,7 @@ def validate(root):
         problem(path, "expected a readable JSON object")
         return {}
 
+    expected_cursor_skills = [f"./skills/{skill_name}" for skill_name in SKILLS]
     versions = set()
     for path in ("plugin.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json"):
         data = manifest(path)
@@ -58,8 +87,8 @@ def validate(root):
         else:
             versions.add(version)
         if path.startswith(".cursor-plugin"):
-            if data.get("skills") != [f"./{SKILL}"]:
-                problem(path, "expected the shared Skill path")
+            if data.get("skills") != expected_cursor_skills:
+                problem(path, f"expected skills to equal {expected_cursor_skills}")
             logo = data.get("logo")
             if not isinstance(logo, str) or not (root / logo).is_file():
                 problem(path, "expected a valid relative logo file path")
@@ -81,15 +110,24 @@ def validate(root):
             if not isinstance(entry_version, str) or entry_version not in versions:
                 problem(path, "expected Cursor marketplace plugin entry version to match plugin.json")
 
-    entry = root / SKILL / "SKILL.md"
-    try:
-        text = entry.read_text()
-        frontmatter = re.match(r"\A---\n(.*?)\n---\n", text, re.DOTALL)
-        if (not frontmatter or not re.search(rf"^name: {NAME}$", frontmatter[1], re.MULTILINE)
-                or not re.search(r"^description: +\S", frontmatter[1], re.MULTILINE)):
-            problem(entry.relative_to(root), "expected Skill name and description in frontmatter")
-    except OSError:
-        problem(entry.relative_to(root), "missing Skill entry point")
+    skill_roots = {}
+    for skill_name in SKILLS:
+        skill_root = root / "skills" / skill_name
+        skill_roots[skill_name] = skill_root
+        entry = skill_root / "SKILL.md"
+        try:
+            text = entry.read_text()
+            frontmatter = re.match(r"\A---\n(.*?)\n---\n", text, re.DOTALL)
+            if (not frontmatter or not re.search(rf"^name: {re.escape(skill_name)}$", frontmatter[1], re.MULTILINE)
+                    or not re.search(r"^description: +\S", frontmatter[1], re.MULTILINE)):
+                problem(entry.relative_to(root), "expected Skill name and description in frontmatter")
+            if skill_name == WORKFLOW_SKILL_NAME and len(text.splitlines()) > MAX_WORKFLOW_ENTRY_LINES:
+                problem(
+                    entry.relative_to(root),
+                    f"exceeds progressive-disclosure line limit of {MAX_WORKFLOW_ENTRY_LINES}",
+                )
+        except OSError:
+            problem(entry.relative_to(root), "missing Skill entry point")
 
     for name in ("mcp.json", ".mcp.json", ".app.json"):
         if (root / name).exists():
@@ -97,7 +135,13 @@ def validate(root):
 
     paths = [root / name for name in ("README.md", "INSTALL.md", "plugin.json", *MARKETPLACES,
              ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json")]
-    paths.extend(p for p in (root / SKILL).rglob("*") if p.is_file() or p.is_symlink())
+    for skill_root in skill_roots.values():
+        paths.extend(p for p in skill_root.rglob("*") if p.is_file() or p.is_symlink())
+
+    workflow_root = skill_roots[WORKFLOW_SKILL_NAME]
+    workflow_entry = workflow_root / "SKILL.md"
+    workflow_linked_refs = set()
+
     for path in paths:
         relative = path.relative_to(root)
         if path.is_symlink() or not path.resolve().is_relative_to(root):
@@ -110,6 +154,17 @@ def validate(root):
             continue
         if INTERNAL.search(unquote(text)):
             problem(relative, "contains an internal link or test environment identifier")
+        if path.is_relative_to(workflow_root):
+            for forbidden in WORKFLOW_FORBIDDEN_TOKENS:
+                if forbidden in text:
+                    problem(relative, f"references unsupported or non-MCP token {forbidden!r}")
+            if path.parent == workflow_root / "references":
+                for heading in WORKFLOW_REQUIRED_HEADINGS:
+                    if heading not in text:
+                        problem(relative, f"missing required playbook section {heading!r}")
+                for marker in WORKFLOW_REQUIRED_GATES:
+                    if marker not in text:
+                        problem(relative, f"missing required gate marker {marker!r}")
         for raw in URL.findall(text):
             try:
                 url = urlsplit(raw)
@@ -123,9 +178,14 @@ def validate(root):
             except ValueError:
                 allowed = False
             if not allowed:
-                problem(relative, "uses a URL outside the approved public destinations")
+                problem(relative, f"uses a URL outside the approved public destinations ({raw})")
         if path.suffix != ".md":
             continue
+        boundary = root
+        for skill_root in skill_roots.values():
+            if path.is_relative_to(skill_root):
+                boundary = skill_root
+                break
         for raw in LINK.findall(text):
             url = urlsplit(raw)
             if url.scheme or url.netloc:
@@ -133,15 +193,26 @@ def validate(root):
                     problem(relative, "unsupported link scheme")
                 continue
             target = (path.parent / unquote(url.path)).resolve() if url.path else path
-            boundary = root / SKILL if path.is_relative_to(root / SKILL) else root
             if not target.is_relative_to(boundary) or not target.exists():
                 problem(relative, f"missing or out-of-package reference {raw}")
-            elif url.fragment and target.is_file() and target.suffix == ".md":
-                headings = re.findall(r"^#{1,6}\s+(.+)$", target.read_text(), re.MULTILINE)
-                anchors = {re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-")
-                           for heading in headings}
-                if unquote(url.fragment) not in anchors:
-                    problem(relative, f"missing heading reference {raw}")
+            else:
+                if path == workflow_entry and target != workflow_entry:
+                    workflow_linked_refs.add(target)
+                if url.fragment and target.is_file() and target.suffix == ".md":
+                    headings = re.findall(r"^#{1,6}\s+(.+)$", target.read_text(), re.MULTILINE)
+                    anchors = {re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-")
+                               for heading in headings}
+                    if unquote(url.fragment) not in anchors:
+                        problem(relative, f"missing heading reference {raw}")
+
+    wf_refs_dir = workflow_root / "references"
+    if wf_refs_dir.is_dir():
+        for ref_file in sorted(wf_refs_dir.glob("*.md")):
+            if ref_file.resolve() not in workflow_linked_refs:
+                problem(ref_file.relative_to(root), "orphaned workflow playbook not linked directly from SKILL.md")
+    else:
+        problem(wf_refs_dir.relative_to(root), "missing workflow playbooks directory")
+
     return errors
 
 
