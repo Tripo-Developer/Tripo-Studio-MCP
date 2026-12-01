@@ -1,0 +1,11 @@
+name: Question / Troubleshooting
+description: Ask about credit rules, asset visibility, workspace behavior, or MCP usage
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question & context
+      description: Share what you are trying to achieve and any relevant client or workspace details.
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Installation & Client Setup Guide
+    url: https://github.com/Tripo-Developer/Tripo-Studio-MCP/blob/main/INSTALL.md
+    about: Step-by-step setup instructions for Claude Code, Cursor, Codex, Antigravity, and other MCP clients.
+  - name: Tripo Studio Workspace
+    url: https://studio.tripo3d.ai
+    about: Manage your Tripo Studio account, workspace assets, and credits.

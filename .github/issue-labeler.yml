@@ -1,0 +1,42 @@
+# Auto-applied to issues (title + body) via github/issue-labeler@v3.5.
+# Note:
+# 1. With `include-title: 1`, github/issue-labeler evaluates `${title}\n\n${body}`,
+#    so `^[^\n]*...` matches the issue title specifically.
+# 2. Multiple entries under a single label are AND-ed by github/issue-labeler,
+#    so keep OR alternatives inside one '/.../i' regular expression per label.
+
+"area:oauth":
+  - '/(^[^\n]*\b(oauth|oauth2|redirect_uri|client[ _-]?id|mcp login|custom connector|loopback|pkce|unauthorized|401)\b|\b(redirect_uri|no oauth client|invalid_client|oauth discovery|discovery endpoint|pkce|loopback redirect|401 unauthorized)\b)/i'
+
+"area:assets":
+  - '/\b(my assets|asset list\w*|personal asset\w*|asset sync|visibility|private model\w*|public model\w*|presigned|download url|cannot be downloaded|can''t be downloaded)\b/i'
+
+"area:3d-pipeline":
+  - '/(^[^\n]*\b(model version|multiview|image[- ]to[- ]model|text[- ]to[- ]model|retarget\w*|rigging|rig\b|animation\w*|retexture|lowpoly|decimat\w*|remesh\w*|glb|fbx|usdz|h3\.5|v3\.5|p1\.0)\b|### Request category\s+3D Model|\b(retarget\w*|rigging|multiview|image_to_model|text_to_model|animate_retarget|animate_rig)\b)/i'
+
+"area:skill":
+  - '/(^[^\n]*\b(skill\w*|playbook\w*|clawhub|skills\.sh|tripo-studio-workflows)\b|### Request category\s+Skill workflow|\b(skill\.md|tripo-studio-workflows)\b)/i'
+
+"area:manifest":
+  - '/\b(plugin\.json|marketplace\.json|\.cursor-plugin|\.claude-plugin|\.antigravity-plugin|cursor marketplace)\b/i'
+
+"client:claude":
+  - '/(^[^\n]*\b(claude|custom connector)\b|### MCP Client\s+Claude\b)/i'
+
+"client:cursor":
+  - '/(^[^\n]*\bcursor\b|### MCP Client\s+Cursor\b)/i'
+
+"client:codex":
+  - '/(^[^\n]*\b(codex|studio-codex)\b|### MCP Client\s+Codex\b)/i'
+
+"client:antigravity":
+  - '/(^[^\n]*\b(antigravity|agy)\b|### MCP Client\s+Google Antigravity\b)/i'
+
+"client:openclaw":
+  - '/(^[^\n]*\b(openclaw|clawhub)\b|### MCP Client\s+OpenClaw\b)/i'
+
+"bug":
+  - '/^(\[bug\]|bug(\([^)]+\))?:)/i'
+
+"enhancement":
+  - '/^(\[feat(ure)?\]|feature request:|support\b|feat(\([^)]+\))?:)/i'

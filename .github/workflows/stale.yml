@@ -1,0 +1,57 @@
+name: Stale Lifecycle
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+    inputs:
+      debug_only:
+        description: "Dry-run mode: log stale candidates without modifying GitHub labels or comments"
+        required: false
+        default: true
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: stale-lifecycle
+  cancel-in-progress: false
+
+jobs:
+  stale:
+    if: github.repository == 'Tripo-Developer/Tripo-Studio-MCP'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Mark inactive issues and pull requests as stale
+        uses: actions/stale@v11
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          days-before-issue-stale: 30
+          days-before-pr-stale: 30
+          # Never auto-close user-reported issues or open PRs; only apply the
+          # `stale` label for maintainer visibility and follow-up.
+          days-before-issue-close: -1
+          days-before-pr-close: -1
+          stale-issue-label: "stale"
+          stale-pr-label: "stale"
+          exempt-issue-labels: "pinned"
+          exempt-pr-labels: "pinned,release"
+          exempt-all-issue-assignees: true
+          exempt-all-milestones: true
+          remove-stale-when-updated: true
+          operations-per-run: 50
+          debug-only: ${{ github.event_name == 'workflow_dispatch' && inputs.debug_only || false }}
+          stale-issue-message: >-
+            This issue has had no activity for 30 days and has been marked `stale`
+            for maintainer follow-up. It will **not** be closed automatically. If
+            you have additional reproduction details or can confirm whether this
+            still occurs with the latest Tripo Studio MCP Skill, please leave a
+            comment to remove the `stale` label.
+          stale-pr-message: >-
+            This pull request has had no activity for 30 days and has been marked
+            `stale`. Push a new commit or comment when ready to continue review,
+            or apply the `pinned` label if it is intentionally long-lived.
