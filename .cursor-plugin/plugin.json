@@ -22,6 +22,7 @@
     "blender"
   ],
   "skills": [
-    "./skills/tripo-studio-mcp"
+    "./skills/tripo-studio-mcp",
+    "./skills/tripo-studio-workflows"
   ]
 }
