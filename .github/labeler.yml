@@ -1,0 +1,45 @@
+# Auto-applied to pull requests via actions/labeler@v7.
+changed-files-labels-limit: 6
+
+"area:skill":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "skills/**"
+
+"area:manifest":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "plugin.json"
+          - ".agents/**"
+          - ".claude-plugin/**"
+          - ".cursor-plugin/**"
+          - ".antigravity-plugin/**"
+          - ".gemini-extension/**"
+
+"area:ci":
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"
+          - "scripts/**"
+
+"documentation":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "README.md"
+          - "INSTALL.md"
+          - "docs/**"
+
+"release":
+  - head-branch:
+      - "^release/"
+
+"enhancement":
+  - head-branch:
+      - "^feat([/-]|$)"
+      - "^feature([/-]|$)"
+
+"bug":
+  - head-branch:
+      - "^fix([/-]|$)"
+      - "^bugfix([/-]|$)"
+      - "^hotfix([/-]|$)"

@@ -1,0 +1,31 @@
+name: Feature / Client request
+description: Propose support for a new 3D model version, MCP capability, Skill workflow, or MCP client
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Request category
+      options:
+        - 3D Model / Pipeline capability
+        - New MCP client / OAuth support
+        - Skill workflow / documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use case / problem
+      description: What workflow or capability is currently blocked or difficult?
+    validations:
+      required: true
+
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: What would work for you once this request is supported?
+    validations:
+      required: true

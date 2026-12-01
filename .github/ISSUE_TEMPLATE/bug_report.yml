@@ -1,0 +1,60 @@
+name: Bug report
+description: Report a defect in Tripo Studio MCP tools, 3D generation/processing, asset sync, or Skill guidance
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: client
+    attributes:
+      label: MCP Client
+      description: Which AI coding agent, IDE, or MCP client are you using?
+      options:
+        - Claude Code
+        - Claude Desktop / Web
+        - Cursor
+        - Google Antigravity (Anti-gravity)
+        - Codex (CLI / App)
+        - OpenClaw
+        - Kimi / Kimi Code
+        - DeepSeek
+        - Windsurf
+        - VS Code (GitHub Copilot / Cline / Roo Code)
+        - Gemini CLI
+        - Trae
+        - Qwen / Qwen Code
+        - Cherry Studio / ChatWise
+        - Other MCP client
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe the issue and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps, prompt, or MCP tool call sequence to reproduce the issue.
+      placeholder: |
+        1. Connect Tripo Studio MCP in ...
+        2. Run prompt / call tool ...
+        3. Observe error ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment & logs
+      description: Share relevant OS, client version, Skill version, task ID, or error output. Redact tokens, API keys, and credentials before posting.
+      placeholder: |
+        - OS:
+        - Client version:
+        - Skill version (if installed):
+        - Task ID / error message:
+    validations:
+      required: false
