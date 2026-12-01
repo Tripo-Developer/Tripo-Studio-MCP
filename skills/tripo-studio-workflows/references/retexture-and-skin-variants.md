@@ -6,71 +6,49 @@
 
 ## Quick Overview
 
-- **Best for:** Reskinning an existing `model_id`, generating multiple color/material variants (wooden -> golden -> cursed), upgrading textures/PBR, or importing a local GLB/FBX/OBJ/STL mesh to texture.
-- **Skip if:** You need new geometry generated from scratch ([Game Prop & Hard-Surface](game-prop-and-hard-surface.md) or [Game Character Low-Poly](game-character-lowpoly.md)).
+- **Best for:** Reskinning an existing `model_id`, creating multiple skin variants (`wooden` -> `golden` -> `cursed`), projecting an approved concept image faithfully, or importing a local GLB/FBX/OBJ/STL mesh to texture.
+- **Skip if:** New 3D geometry must be generated from scratch ([Game Prop & Hard-Surface](game-prop-and-hard-surface.md) or [Game Character Low-Poly](game-character-lowpoly.md)).
 - **Typical stages:** 2–4 stages depending on whether upload/import, copy, or UV unwrap is needed.
 
 ## Goal & Exclusions
 
-Reuse verified geometry—either an owned `model_id` or an uploaded local mesh—to produce clean retextured skins, PBR maps, or upscaled textures while keeping original and variant deliverables clearly separated.
-
-- **Use when:** Geometry is already final and the user wants new textures, multiple skin variants, PBR maps, or texture upscaling.
-- **Do NOT use when:** Geometry itself must be created or heavily redesigned.
+Reuse verified geometry—an owned `model_id` or an uploaded local mesh—to generate clean retextured variants, PBR maps, or upscaled textures while keeping source and variant IDs distinct.
+- **Use when:** Geometry is final and new textures, multiple skin variants, PBR maps, or upscaling are needed.
+- **Do NOT use when:** Geometry itself must be created from scratch.
 
 ## Entry State & Resumption
 
-| What you already have | Start at |
+| Verified input you already have | Resume at |
 | --- | --- |
-| Local `.glb`, `.fbx`, `.obj`, or `.stl` file on host | Stage 1a (`tripo_create_model_upload_grant` -> PUT -> `tripo_import_model`) |
-| Pre-uploaded remote `resource_key` | Stage 1b (`tripo_import_model` directly; do NOT call upload grant again) |
-| Existing `model_id` + user wants original kept separate ("make a copy first") | Stage 2 (`tripo_copy_model` -> texture the copy) |
-| Existing model without UVs (or imported with `use_original_uv: false`) | Stage 3 (`tripo_uv_unwrap`) |
-| Existing UV-ready `model_id` (or `use_original_uv: true`) | Stage 4 (`tripo_texture_model` -> optional `tripo_generate_pbr` / `tripo_texture_upscale`) |
+| Local `.glb`/`.fbx`/`.obj`/`.stl` metadata (`size_bytes`, no `resource_key`) | Stage 1a (`tripo_create_model_upload_grant` -> PUT `application/octet-stream` -> pause until uploaded) |
+| Pre-uploaded `resource_key` | Stage 1b (`tripo_import_model` directly—never call upload grant again) |
+| Existing `model_id` + explicit "make a copy first" | Stage 2 (`tripo_copy_model` -> texture copy) |
+| Mesh without UVs (`use_original_uv: false`) / UV-ready `model_id` (`use_original_uv: true`) | Stage 3 (`tripo_uv_unwrap`) / Stage 4 (`tripo_texture_model` -> opt. `tripo_generate_pbr` / `tripo_texture_upscale`) |
 
 ## Canonical MCP Pipeline
 
-| Stage | Tool(s) | Key Settings | Purpose |
+| Stage | Tool(s) | Key Settings | Execution Notes |
 | --- | --- | --- | --- |
-| 1. Import *(opt.)* | `tripo_create_model_upload_grant` -> `tripo_import_model` | Upload PUT uses `Content-Type: application/octet-stream`; pass `use_original_uv` only if requested | Bring external GLB/FBX/OBJ/STL into Studio MCP |
-| 2. Copy *(opt.)* | `tripo_copy_model` | `source_model_id`, stable `idempotency_key` | Create isolated editable copy when requested |
-| 3. UV Unwrap *(if needed)* | `tripo_uv_unwrap` | Skip if `use_original_uv: true` or already UV-ready | Ensure clean UV layout before painting |
-| 4. Texture + PBR (per skin) | `tripo_texture_model` -> `tripo_generate_pbr` (+ opt. `tripo_texture_upscale`) | Explicit `texture_quality`, `delight: true`, **EXACTLY ONE** primary reference (`prompt_text` / `image_key` / `image_id` / `images`) | Generate each skin variant + PBR maps |
-| 5. Deliver / Export | `tripo_get_model_asset` (+ opt. `tripo_export_model`) | Export FBX (`texture_packaging: "embedded"` or `"zip"`) only if requested | Return clearly labeled per-variant IDs and links |
-
-1. **Upload & Import Local Mesh (skip if `model_id` exists):**
-   - If the user provides only local file metadata (format + `size_bytes`) with no `resource_key`, call `tripo_create_model_upload_grant` and instruct HTTP PUT with `Content-Type: application/octet-stream` and `required_headers` (stop before `tripo_import_model` until upload completes).
-   - If the user already supplies an uploaded `resource_key`, call `tripo_import_model` directly -> poll `tripo_get_model_task` -> `imported_model_id`.
-2. **Copy / UV Unwrap (only when needed):**
-   - Call `tripo_copy_model` when the user asks to preserve an untouched copy first -> `copied_model_id`.
-   - Run `tripo_uv_unwrap` if the mesh has no UVs; skip it when the user explicitly keeps original UVs (`use_original_uv: true`) or starts from an already UV-ready model.
-3. **Apply Texture Variant(s) + Optional PBR / Upscale:**
-   - For each requested skin, call `tripo_texture_model` with explicit `texture_quality`, `delight: true` (for game lighting), and **EXACTLY ONE** primary reference (`prompt_text`, `image_key`, `image_id`, or `images` — **NEVER** combine `image_key` with `prompt_text`).
-   - Pace multiple skin variants sequentially on limited-concurrency plans; chain `tripo_generate_pbr` on **every** variant when PBR was requested, and `tripo_texture_upscale` when upscaling was requested.
-4. **Deliver Distinct Results:**
-   - Call `tripo_get_model_asset` on every finished `variant_model_id` and present a clean mapping of variant name -> `model_id` -> `model_url` (distinct from the original source).
+| 1. Import *(opt.)* | `tripo_create_model_upload_grant` -> `tripo_import_model` | PUT `Content-Type: application/octet-stream` + `required_headers`; pass `use_original_uv` when requested | Poll `tripo_get_model_task` to `success` -> `imported_model_id` |
+| 2. Copy / UV *(if needed)* | `tripo_copy_model` / `tripo_uv_unwrap` | Stable `idempotency_key`; skip `tripo_uv_unwrap` when `use_original_uv: true` or already UV-ready | Call `tripo_copy_model` only when an isolated copy was explicitly requested |
+| 3. Texture + PBR (1..N skins) | `tripo_texture_model` -> `tripo_generate_pbr` (+ opt. `tripo_texture_upscale`) | Explicit `texture_quality`, `delight: true`, **EXACTLY ONE** reference (`prompt_text` XOR `image_key` XOR `image_id` XOR `images`); set `texture_alignment: "original_image"` for strict reference-art fidelity | Serialize multiple variants on 1-slot plans; run `tripo_generate_pbr` on **every** variant when PBR is requested (and finish `tripo_generate_pbr` **before** `tripo_rig_model` if rigging follows) |
+| 4. Deliver / Export | `tripo_get_model_asset` (+ opt. `tripo_export_model` -> `tripo_get_model_export`) | `fbx`: `texture_packaging` (`"embedded"`/`"zip"`, plus `fbx_preset` if targeting `"blender"`/`"mixamo"`/`"3dsmax"`); textured `obj`: `texture_packaging: "zip"`; `glb`/`stl`/`usdz`/`3mf`: omit `texture_packaging`; `texture_size` in `{512..8192}` | Map each variant name -> `model_id` -> `model_url` / `download_url` |
 
 ## Verification Gates
 
-- **Machine Gate:**
-  - Model upload PUT MUST use `Content-Type: application/octet-stream` (never `image/*` or `model/*`).
-  - `tripo_texture_model` MUST include explicit `texture_quality`, explicit `delight`, and **EXACTLY ONE** reference (`prompt_text` / `image_key` / `image_id` / `images`).
-  - If targeting `part_names` in `tripo_texture_model`, verify `parts_known: true` via `tripo_get_model_asset` first.
-  - Never call `tripo_texture_model` before `tripo_import_model` reaches `status == "success"`.
-- **Approval Gate:**
-  - Before launching `>= 3` paid skin variants or 4K/8K (`detailed`/`extreme`) upscaling when unspecified, state the per-variant reference cost and pace submissions within plan concurrency slots.
-- **Blocking Gate:**
-  - If `tripo_import_model` fails (`status == "failed"`), **STOP** immediately and report the import failure without attempting UV, texturing, or export.
+- **Machine Gate:** Model upload PUT MUST use `Content-Type: application/octet-stream`; `tripo_texture_model` requires explicit `texture_quality`, explicit `delight`, and **EXACTLY ONE** reference; verify `parts_known: true` via `tripo_get_model_asset` before part-scoped `part_names` texturing; on `tripo_export_model`, pass `texture_packaging` only on `fbx`/`obj` (`"zip"` for textured OBJ; `"embedded"` on OBJ requires `export_vertex_colors: true`) and omit it on `glb`/`stl`/`usdz`/`3mf`.
+- **Approval Gate:** Confirm before launching `>= 3` paid variants or unspecified 4K/8K upscaling.
+- **Blocking Gate:** If `tripo_import_model` fails (`status == "failed"`), **STOP** immediately without attempting UV, texturing, or export.
 
 ## Pitfalls & Anti-Patterns
 
-- **Passing BOTH `image_key` AND `prompt_text` to `tripo_texture_model`:** Rejected as invalid arguments; supply exactly one primary reference.
-- **Running `tripo_generate_pbr` on only 1 of N requested skin variants:** When the user asks for PBR on all variants, run `tripo_generate_pbr` on each textured variant `model_id`.
-- **Calling `tripo_create_model_upload_grant` when the user already gave an uploaded `resource_key`:** Go straight to `tripo_import_model`.
+- **Combining `image_key` + `prompt_text` or passing `texture_packaging` on `glb`/`usdz`/`3mf`:** Fails schema validation.
+- **Running `tripo_generate_pbr` on only 1 of N variants or re-requesting an upload grant when `resource_key` is already given:** Run PBR per variant; import pre-uploaded keys directly.
 
 ## Deliverable & Downstream Handoff
 
-- **Deliver:** A variant table mapping each skin name -> `model_id` -> `model_url` (plus `export_id` / `download_url` if exported).
-- **Engine Notes:** When exporting multiple FBX skins for Unity/Blender, use distinct `name` values and `texture_packaging: "embedded"` (or `"zip"` for external material swapping).
+- **Deliver:** Per-variant table (`variant_name`, `model_id`, `model_url`, plus `export_id` / `download_url` if exported).
+- **Engine Notes:** Use distinct `name` values and `texture_packaging` (plus `fbx_preset: "blender"` / `"mixamo"` / `"3dsmax"` when targeting those DCCs; omit `fbx_preset` for plain Unity/Unreal FBX) when exporting FBX variants.
 
 ## Example Prompt & Expected Outcome
 

@@ -11,14 +11,14 @@ Create 3D models from text or images with Tripo Studio in Codex, Claude Code, or
 
 ### Production Playbooks (`tripo-studio-workflows`)
 
-- [Vibe Coding Playable Character](skills/tripo-studio-workflows/references/vibe-coding-playable-character.md) — fast textured, rigged, animated character for Three.js, Unity, Unreal, or Godot
+- [Vibe Coding Playable Character](skills/tripo-studio-workflows/references/vibe-coding-playable-character.md) — fast low-poly Smart Mesh (`Nexus-v2.0-20260801`) textured, rigged, animated character for Three.js, Unity, Unreal, or Godot
 - [Game Character Low-Poly](skills/tripo-studio-workflows/references/game-character-lowpoly.md) — Smart Mesh Nexus v2 quads (`5k–25k`), UV unwrap before texturing, PBR, and engine rig
 - [Game Prop & Hard-Surface](skills/tripo-studio-workflows/references/game-prop-and-hard-surface.md) — direct Smart Mesh props OR HD -> segment -> Smart Low Poly high-to-low normal baking
 - [Film & Hero High-Detail](skills/tripo-studio-workflows/references/film-hero-highdetail.md) — HD detailed base -> whole-model quad remesh -> 4K/8K textures + PBR -> Blender/DCC FBX or USDZ
-- [Print-Ready Figurine](skills/tripo-studio-workflows/references/print-ready-figurine.md) — untextured HD sculpture, optional multi-color segment + cut-face capping, `.3mf` / `.stl` export
-- [Retexture & Skin Variants](skills/tripo-studio-workflows/references/retexture-and-skin-variants.md) — local mesh upload/import, safe copy branching, and multi-skin PBR variants
-- [Multi-Asset Scene & DCC](skills/tripo-studio-workflows/references/multi-asset-scene-and-dcc.md) — scene decomposition, concurrency-paced serial execution, failure isolation, and Blender/Unity/Unreal handoff
-- [Diagnostics & Recovery Playbook](skills/tripo-studio-workflows/references/diagnostics-and-recovery-playbook.md) — parameter rejection fixes, zero-credit animation link refresh, MCP vs web library isolation, and `submission_unknown` recovery
+- [Print-Ready Figurine](skills/tripo-studio-workflows/references/print-ready-figurine.md) — untextured HD sculpture, optional automatic part segmentation + AI part completion, `.3mf` / `.stl` export for slicer inspection
+- [Retexture & Skin Variants](skills/tripo-studio-workflows/references/retexture-and-skin-variants.md) — local mesh upload/import, faithful reference-image alignment, and multi-skin PBR variants
+- [Multi-Asset Scene & DCC](skills/tripo-studio-workflows/references/multi-asset-scene-and-dcc.md) — modular scene & prop decomposition, concurrency-paced serial execution, failure isolation, and Blender/Unity/Unreal handoff
+- [Diagnostics & Recovery Playbook](skills/tripo-studio-workflows/references/diagnostics-and-recovery-playbook.md) — parameter & limit gates, zero-credit animation link refresh, MCP vs web library isolation, and `action`-driven concurrency / `submission_unknown` recovery
 
 Generation and editing depend on your Studio account permissions and available credits. See the [credit rules](skills/tripo-studio-mcp/references/credit-rules.md) for reference costs.
 
@@ -51,7 +51,7 @@ Generation and editing depend on your Studio account permissions and available c
 
 > Create a playable stylized sci-fi knight in T-pose for Three.js, auto-rig it as a Mixamo biped, attach preset idle and walk animations, and return both the rigged mesh and standalone animation clip links.
 
-You can also attach a reference image and ask the agent to follow a specific playbook (such as mobile low-poly Smart Mesh, film quad remesh, or multi-color `.3mf` 3D printing).
+You can also attach a reference image and ask the agent to follow a specific playbook (such as mobile low-poly Smart Mesh, film quad remesh, or multi-part `.3mf` 3D printing).
 
 ## Support
 
