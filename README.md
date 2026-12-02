@@ -1,6 +1,6 @@
 # Tripo Studio MCP
 
-Create 3D models from text or images with Tripo Studio in Codex, Claude Code, or Cursor. The Skill guides your agent through generation, editing, and export. Connect to Tripo Studio MCP and sign in to run those workflows with your Studio account.
+Create 3D models from text or images with Tripo Studio in Codex, Claude Code, Cursor, and other MCP-compatible clients. The Skill guides your agent through generation, editing, and export. Connect to Tripo Studio MCP over OAuth (no API key or Client ID required) and sign in to run those workflows with your Studio account.
 
 ## What you can do
 
@@ -12,6 +12,12 @@ Create 3D models from text or images with Tripo Studio in Codex, Claude Code, or
 Generation and editing depend on your Studio account permissions and available credits. See the [credit rules](skills/tripo-studio-mcp/references/credit-rules.md) for reference costs.
 
 ## Quick start
+
+If your agent can run setup steps for you, paste this prompt:
+
+> Install Tripo Studio MCP for me. Install the Skill from https://github.com/Tripo-Developer/Tripo-Studio-MCP and connect to https://msapi.tripo3d.ai/mcp using OAuth. Open the browser for sign-in, then verify the tools are available.
+
+Or follow the manual steps below:
 
 1. **Install the Skill** from your project directory with Node.js 22.20 or later.
 
@@ -27,7 +33,7 @@ Generation and editing depend on your Studio account permissions and available c
 
    To target a specific client with the Skills CLI, add `-a codex`, `-a claude-code`, or `-a cursor`. The [installation guide](INSTALL.md) also covers native plugins, manual installation, and updates.
 
-2. **Connect to Tripo Studio MCP** in your client and authorize your account. Follow the [connection steps for your client](INSTALL.md#connect-to-tripo-studio-mcp).
+2. **Connect to Tripo Studio MCP** in your client at `https://msapi.tripo3d.ai/mcp` using OAuth (no API key or Client ID required) and authorize your account. Follow the [connection steps for your client](INSTALL.md#connect-to-tripo-studio-mcp).
 
 3. **Verify the connection** in a new conversation with a read-only request.
 
