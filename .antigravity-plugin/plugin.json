@@ -1,0 +1,30 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "tripo-studio-mcp",
+  "displayName": "Tripo Studio",
+  "version": "0.1.3",
+  "description": "Guide your agent through Tripo Studio MCP workflows for 3D generation, texturing, animation, and export.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "List up to two of my Tripo Studio model assets and two recent model tasks",
+    "Create a 3D toy robot with a white body, orange joints, and blue eyes, apply textures, and show the preview",
+    "Explain the Tripo Studio credit rules for an HD text-to-model request with 2K textures"
+  ],
+  "author": {
+    "name": "VAST",
+    "url": "https://www.tripo3d.ai/"
+  },
+  "homepage": "https://studio.tripo3d.ai/",
+  "repository": "https://github.com/Tripo-Developer/Tripo-Studio-MCP",
+  "keywords": [
+    "tripo",
+    "3d",
+    "mcp",
+    "model-generation",
+    "texturing",
+    "rigging",
+    "animation",
+    "gltf",
+    "blender"
+  ]
+}

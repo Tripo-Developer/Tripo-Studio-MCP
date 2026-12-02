@@ -11,7 +11,7 @@ npx skills add Tripo-Developer/Tripo-Studio-MCP --skill tripo-studio-mcp
 ```
 
 The CLI can detect your current agent. To target a specific client, add
-`-a codex`, `-a claude-code`, or `-a cursor`. Install for the current
+`-a codex`, `-a claude-code`, `-a cursor`, or `-a antigravity`. Install for the current
 project, or add `-g` to install for your user account. Choose either
 the Skills CLI or the native plugin for each client to avoid duplicate
 Skill entries.
@@ -58,6 +58,27 @@ git clone https://github.com/Tripo-Developer/Tripo-Studio-MCP.git "$HOME/.cursor
 ```
 
 Restart Cursor or run **Developer: Reload Window**, then open **Customize** and look for **Tripo Studio MCP**. To update a local checkout, pull the latest commit and reload Cursor. To uninstall, move the checkout out of the local plugin directory and reload.
+
+## Antigravity
+
+This repository ships a native Antigravity plugin manifest at `.antigravity-plugin/plugin.json` alongside `skills/tripo-studio-mcp/`.
+
+With the Antigravity CLI (`agy`), install directly from GitHub:
+
+```sh
+agy plugin install https://github.com/Tripo-Developer/Tripo-Studio-MCP
+```
+
+To manage the installed plugin from the CLI, run `agy plugin list`, `agy plugin disable tripo-studio-mcp`, `agy plugin enable tripo-studio-mcp`, or `agy plugin uninstall tripo-studio-mcp`. Inside an interactive CLI session, you can also run `/plugin install <local-path>` or invoke the Skill explicitly with `/tripo-studio-mcp`.
+
+For the Antigravity App or Antigravity IDE, you can also clone the repository directly into your global plugins directory (active across all workspaces) or into `.agents/plugins/tripo-studio-mcp` at a project root (workspace-scoped):
+
+```sh
+mkdir -p "$HOME/.gemini/config/plugins"
+git clone https://github.com/Tripo-Developer/Tripo-Studio-MCP.git "$HOME/.gemini/config/plugins/tripo-studio-mcp"
+```
+
+Open **Customizations → Installed** in the Antigravity App (or the **Customizations** dropdown in the Antigravity IDE) to confirm **Tripo Studio** is listed with the `tripo-studio-mcp` Skill and starter prompts. To update a local checkout, pull the latest commit. To uninstall, use **Customizations → Installed** or remove the cloned folder.
 
 ## OpenClaw / ClawHub
 
@@ -110,21 +131,31 @@ Add the `tripo` entry to `~/.cursor/mcp.json` for all projects or to `.cursor/mc
 
 In **Customize → MCPs**, select **Authenticate** or **Sign in** for `tripo`. After approving access in the browser, check that the connection is shown as **Connected**.
 
-### Connect in other MCP clients
+### Connect in Antigravity
 
-Any MCP client that supports Streamable HTTP and OAuth Dynamic Client Registration (including Claude Web / Desktop Custom Connectors, Google Antigravity, and Kimi hosted MCP clients) can connect directly to `https://msapi.tripo3d.ai/mcp` with OAuth enabled and no Client ID.
+Add the `tripo` server entry to `~/.gemini/config/mcp_config.json` (global, all projects) or `.agents/mcp_config.json` (current workspace). Keep your other server entries.
 
-- **Claude Web / Desktop Custom Connectors:** Add `https://msapi.tripo3d.ai/mcp` as a custom connector, leave the OAuth Client ID field empty, and complete the browser sign-in flow.
-- **Google Antigravity (`mcp_config.json`):**
-  ```json
-  {
-    "mcpServers": {
-      "tripo": {
-        "serverUrl": "https://msapi.tripo3d.ai/mcp"
-      }
+```json
+{
+  "mcpServers": {
+    "tripo": {
+      "serverUrl": "https://msapi.tripo3d.ai/mcp"
     }
   }
-  ```
+}
+```
+
+Then complete browser sign-in for your Antigravity surface:
+
+- **Antigravity App:** Open **Customizations → Installed**, scroll to **MCP Servers**, click **Authenticate** next to `tripo`, finish browser sign-in, and submit the authorization code when prompted.
+- **Antigravity CLI:** Run `/mcp` inside a session to inspect `tripo` and complete authentication.
+- **Antigravity IDE:** Open **… → MCP Servers → Manage MCP Servers → View raw config** to edit `mcp_config.json`, then authenticate `tripo`.
+
+### Connect in other MCP clients
+
+Any MCP client that supports Streamable HTTP and OAuth Dynamic Client Registration (including Claude Web / Desktop Custom Connectors and Kimi hosted MCP clients) can connect directly to `https://msapi.tripo3d.ai/mcp` with OAuth enabled and no Client ID.
+
+- **Claude Web / Desktop Custom Connectors:** Add `https://msapi.tripo3d.ai/mcp` as a custom connector, leave the OAuth Client ID field empty, and complete the browser sign-in flow.
 - **Kimi hosted MCP clients:**
   ```json
   {

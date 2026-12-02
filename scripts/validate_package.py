@@ -14,12 +14,17 @@ MARKETPLACES = (
     ".cursor-plugin/marketplace.json",
 )
 PUBLIC_HOSTS = {"studio.tripo3d.ai", "www.tripo3d.ai", "gltf-transform.dev",
-                "agent-plugins.org", "github.com"}
+                "agent-plugins.org", "antigravity.google", "github.com"}
 PUBLIC_EXACT_URLS = {
     "https://msapi.tripo3d.ai/mcp",
     "https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-mcp",
     "https://clawhub.ai/tripo-ai/skills/tripo-studio-mcp",
     "https://cursor.com/marketplace",
+}
+ANTIGRAVITY_MANIFEST_KEYS = {
+    "$schema", "name", "displayName", "description", "version",
+    "disabled", "logo", "suggestedPrompts", "skills", "author",
+    "homepage", "repository", "license", "keywords", "extensions",
 }
 INTERNAL = re.compile(
     r"feishu\.cn|larksuite\.com|devops\.tripo3d\.ai|vast-internal\.com|"
@@ -39,7 +44,7 @@ def validate(root):
 
     def manifest(path):
         try:
-            value = json.loads((root / path).read_text())
+            value = json.loads((root / path).read_text(encoding="utf-8"))
             if isinstance(value, dict):
                 return value
         except (OSError, ValueError):
@@ -48,7 +53,12 @@ def validate(root):
         return {}
 
     versions = set()
-    for path in ("plugin.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json"):
+    for path in (
+        "plugin.json",
+        ".antigravity-plugin/plugin.json",
+        ".claude-plugin/plugin.json",
+        ".cursor-plugin/plugin.json",
+    ):
         data = manifest(path)
         if data.get("name") != NAME or not isinstance(data.get("description"), str) or not data["description"].strip():
             problem(path, "expected the shared plugin name and a description")
@@ -57,8 +67,27 @@ def validate(root):
             problem(path, "expected a release version such as 0.1.0")
         else:
             versions.add(version)
+        if path.startswith(".antigravity-plugin"):
+            unknown = sorted(set(data) - ANTIGRAVITY_MANIFEST_KEYS)
+            if unknown:
+                problem(path, f"unexpected Antigravity manifest keys: {', '.join(unknown)}")
+            logo = data.get("logo")
+            if not isinstance(logo, str) or not (root / logo).is_file():
+                problem(path, "expected a valid relative logo file path")
+            display_name = data.get("displayName")
+            if not isinstance(display_name, str) or not display_name.strip():
+                problem(path, "expected a non-empty Antigravity displayName")
+            prompts = data.get("suggestedPrompts")
+            if prompts is not None and (
+                not isinstance(prompts, list)
+                or not 1 <= len(prompts) <= 3
+                or not all(isinstance(p, str) and p.strip() for p in prompts)
+            ):
+                problem(path, "expected suggestedPrompts to contain 1 to 3 non-empty strings")
+            if "repository" in data and not isinstance(data["repository"], str):
+                problem(path, "expected Antigravity repository field to be a URL string")
         if path.startswith(".cursor-plugin"):
-            if data.get("skills") != [f"./{SKILL}"]:
+            if data.get("skills") != [f"./{SKILL.as_posix()}"]:
                 problem(path, "expected the shared Skill path")
             logo = data.get("logo")
             if not isinstance(logo, str) or not (root / logo).is_file():
@@ -83,7 +112,7 @@ def validate(root):
 
     entry = root / SKILL / "SKILL.md"
     try:
-        text = entry.read_text()
+        text = entry.read_text(encoding="utf-8")
         frontmatter = re.match(r"\A---\n(.*?)\n---\n", text, re.DOTALL)
         if (not frontmatter or not re.search(rf"^name: {NAME}$", frontmatter[1], re.MULTILINE)
                 or not re.search(r"^description: +\S", frontmatter[1], re.MULTILINE)):
@@ -91,12 +120,12 @@ def validate(root):
     except OSError:
         problem(entry.relative_to(root), "missing Skill entry point")
 
-    for name in ("mcp.json", ".mcp.json", ".app.json"):
+    for name in ("mcp.json", ".mcp.json", "mcp_config.json", ".app.json"):
         if (root / name).exists():
             problem(name, "keep MCP connection configuration outside the public package")
 
     paths = [root / name for name in ("README.md", "INSTALL.md", "plugin.json", *MARKETPLACES,
-             ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json")]
+             ".antigravity-plugin/plugin.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json")]
     paths.extend(p for p in (root / SKILL).rglob("*") if p.is_file() or p.is_symlink())
     for path in paths:
         relative = path.relative_to(root)
@@ -104,7 +133,7 @@ def validate(root):
             problem(relative, "package files must stay inside the repository")
             continue
         try:
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError):
             problem(relative, "expected a readable text file")
             continue
@@ -137,7 +166,7 @@ def validate(root):
             if not target.is_relative_to(boundary) or not target.exists():
                 problem(relative, f"missing or out-of-package reference {raw}")
             elif url.fragment and target.is_file() and target.suffix == ".md":
-                headings = re.findall(r"^#{1,6}\s+(.+)$", target.read_text(), re.MULTILINE)
+                headings = re.findall(r"^#{1,6}\s+(.+)$", target.read_text(encoding="utf-8"), re.MULTILINE)
                 anchors = {re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-")
                            for heading in headings}
                 if unquote(url.fragment) not in anchors:
