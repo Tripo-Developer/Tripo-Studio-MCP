@@ -1,6 +1,6 @@
 # Install the Tripo Studio MCP Skill
 
-Codex, Claude Code, and Cursor use the same Skill and references. To call Studio tools, also [connect Tripo Studio MCP and authorize your account](#connect-to-tripo-studio-mcp).
+Codex, Claude Code, Cursor, and other MCP-compatible clients use the same Skill and references. To call Studio tools, also [connect Tripo Studio MCP and authorize your account](#connect-to-tripo-studio-mcp).
 
 ## Quick install with the Skills CLI
 
@@ -73,25 +73,26 @@ For other compatible clients, install the entire [`skills/tripo-studio-mcp/`](sk
 
 ## Connect to Tripo Studio MCP
 
-Set up the production connection for your client, then complete the Tripo sign-in in your browser. If an existing connection matches the production URL and OAuth settings below, use its existing name to sign in again.
+Tripo Studio MCP (`https://msapi.tripo3d.ai/mcp`) connects over Streamable HTTP using **OAuth with Dynamic Client Registration (DCR)** — no API key, Client ID, or fixed callback port is required.
+
+Set up the connection for your client, then complete the Tripo sign-in in your browser. If you previously configured a static client ID (such as `studio-codex`, `studio-claude-code`, or `studio-cursor`), remove that entry and reconnect using the simplified steps below.
 
 ### Connect in Codex
 
 ```sh
-codex mcp add tripo --url https://msapi.tripo3d.ai/mcp --oauth-client-id studio-codex
+codex mcp add tripo --url https://msapi.tripo3d.ai/mcp
 ```
 
-Complete the browser prompt. If a matching connection is already configured or the browser does not open, run `codex mcp login tripo` using your connection name. If an existing entry uses a different URL or OAuth client ID, update that entry before signing in. Open a new Codex session after sign-in.
+Complete the browser prompt. If a matching connection is already configured or the browser does not open, run `codex mcp login tripo` using your connection name. If an older `tripo` entry used `--oauth-client-id studio-codex` or a custom callback URL, remove it first with `codex mcp remove tripo` before re-adding. Open a new Codex session after sign-in.
 
 ### Connect in Claude Code
 
 ```sh
-claude mcp add --transport http --scope user --client-id studio-claude-code \
-  --callback-port 3000 tripo https://msapi.tripo3d.ai/mcp
+claude mcp add --transport http --scope user tripo https://msapi.tripo3d.ai/mcp
 claude mcp login tripo
 ```
 
-You can also open `/mcp` in Claude Code, select `tripo`, and follow the browser sign-in prompt.
+You can also open `/mcp` in Claude Code, select `tripo`, and follow the browser sign-in prompt. If an older `tripo` entry specified `--client-id studio-claude-code` or `--callback-port`, remove it first (`claude mcp remove tripo`) and re-add without those flags.
 
 ### Connect in Cursor
 
@@ -101,28 +102,36 @@ Add the `tripo` entry to `~/.cursor/mcp.json` for all projects or to `.cursor/mc
 {
   "mcpServers": {
     "tripo": {
-      "url": "https://msapi.tripo3d.ai/mcp",
-      "auth": {
-        "CLIENT_ID": "studio-cursor",
-        "scopes": [
-          "openid",
-          "offline_access",
-          "asset:read",
-          "asset:download",
-          "asset:upload",
-          "asset:create",
-          "asset:edit",
-          "task:read",
-          "task:cancel",
-          "offline"
-        ]
-      }
+      "url": "https://msapi.tripo3d.ai/mcp"
     }
   }
 }
 ```
 
 In **Customize → MCPs**, select **Authenticate** or **Sign in** for `tripo`. After approving access in the browser, check that the connection is shown as **Connected**.
+
+### Connect in other MCP clients
+
+Any MCP client that supports Streamable HTTP and OAuth Dynamic Client Registration (including Claude Web / Desktop Custom Connectors, Google Antigravity, and Kimi hosted MCP clients) can connect directly to `https://msapi.tripo3d.ai/mcp` with OAuth enabled and no Client ID.
+
+- **Claude Web / Desktop Custom Connectors:** Add `https://msapi.tripo3d.ai/mcp` as a custom connector, leave the OAuth Client ID field empty, and complete the browser sign-in flow.
+- **Google Antigravity (`mcp_config.json`):**
+  ```json
+  {
+    "mcpServers": {
+      "tripo": {
+        "serverUrl": "https://msapi.tripo3d.ai/mcp"
+      }
+    }
+  }
+  ```
+- **Kimi hosted MCP clients:**
+  ```json
+  {
+    "url": "https://msapi.tripo3d.ai/mcp",
+    "auth": "oauth"
+  }
+  ```
 
 ### Connect in Manus
 
