@@ -50,14 +50,14 @@ Use `/reload-plugins` or start a new session. To update, refresh the marketplace
 
 ## Cursor
 
-You can install **Tripo Studio MCP (`tripo-studio-mcp`)** under publisher **Tripo AI (`@tripo-ai`)** from the [Cursor Marketplace](https://cursor.com/marketplace), or clone the repository directly into Cursor's local plugin directory:
+Install with `npx skills add Tripo-Developer/Tripo-Studio-MCP --skill tripo-studio-mcp -a cursor`, or clone the repository directly into Cursor's local plugin directory:
 
 ```sh
 mkdir -p "$HOME/.cursor/plugins/local"
 git clone https://github.com/Tripo-Developer/Tripo-Studio-MCP.git "$HOME/.cursor/plugins/local/tripo-studio-mcp"
 ```
 
-Restart Cursor or run **Developer: Reload Window**, then open **Customize** and look for **Tripo Studio MCP**. To update a local checkout, pull the latest commit and reload Cursor. To uninstall, remove the plugin in Cursor or move the checkout out of the local plugin directory and reload.
+Restart Cursor or run **Developer: Reload Window**, then open **Customize** and look for **Tripo Studio MCP**. To update a local checkout, pull the latest commit and reload Cursor. To uninstall, move the checkout out of the local plugin directory and reload.
 
 ## OpenClaw / ClawHub
 
