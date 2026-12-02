@@ -40,13 +40,14 @@ jobs:
 
           manifests = {
               "plugin.json": json.loads(Path("plugin.json").read_text()).get("version"),
+              ".antigravity-plugin/plugin.json": json.loads(Path(".antigravity-plugin/plugin.json").read_text()).get("version"),
               ".cursor-plugin/plugin.json": json.loads(Path(".cursor-plugin/plugin.json").read_text()).get("version"),
               ".cursor-plugin/marketplace.json": json.loads(Path(".cursor-plugin/marketplace.json").read_text())["plugins"][0].get("version"),
               ".claude-plugin/plugin.json": json.loads(Path(".claude-plugin/plugin.json").read_text()).get("version"),
           }
           versions = set(manifests.values())
           if len(versions) != 1:
-              sys.exit(f"Manifest version mismatch across Cursor/Claude/root manifests: {manifests}")
+              sys.exit(f"Manifest version mismatch across Antigravity/Cursor/Claude/root manifests: {manifests}")
 
           manifest_version = next(iter(versions))
           tag = os.environ.get("RELEASE_TAG", "").strip()
@@ -55,10 +56,10 @@ jobs:
               if expected != manifest_version:
                   sys.exit(
                       f"Git tag {tag!r} does not match manifest version {manifest_version!r}. "
-                      "Bump version in plugin.json, .cursor-plugin/plugin.json, .cursor-plugin/marketplace.json, "
+                      "Bump version in plugin.json, .antigravity-plugin/plugin.json, .cursor-plugin/plugin.json, .cursor-plugin/marketplace.json, "
                       "and .claude-plugin/plugin.json before tagging so Cursor Marketplace and ClawHub stay in sync."
                   )
-          print(f"Verified version {manifest_version} across all Cursor Marketplace and Agent Plugin manifests")
+          print(f"Verified version {manifest_version} across all Antigravity, Cursor Marketplace, and Agent Plugin manifests")
           PY
 
       - name: Set up Node.js
