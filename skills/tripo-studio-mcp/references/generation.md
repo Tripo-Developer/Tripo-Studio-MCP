@@ -22,15 +22,15 @@ The three modeling tools require explicit `family`, `model_version`, and `textur
 
 | Model (`model_version`) | Family | Topology (`quad`) | `geometry_quality` | Default `face_limit` | Allowed `face_limit` range |
 | --- | --- | --- | --- | --- | --- |
-| HD v3.5 (`v3.5-20261108`) | `hd` | Triangles only (`false`/omit) | `standard` (default) | 2,000,000 | 20,000–2,000,000 |
-| HD v3.5 (`v3.5-20261108`) | `hd` | Triangles only (`false`/omit) | `detailed` | 5,000,000 | 20,000–5,000,000 |
-| HD v3.1 (`v3.1-20260211`) | `hd` | Triangles (`false`/omit) | `standard` (default) | 1,000,000 | 20,000–1,000,000 |
-| HD v3.1 (`v3.1-20260211`) | `hd` | Triangles (`false`/omit) | `detailed` | 2,000,000 | 20,000–2,000,000 |
+| HD v3.5 (`v3.5-20261108`) | `hd` | Triangles only (`false`/omit) | `standard` (default) | 2,000,000 | 500–2,000,000 |
+| HD v3.5 (`v3.5-20261108`) | `hd` | Triangles only (`false`/omit) | `detailed` | 5,000,000 | 500–5,000,000 |
+| HD v3.1 (`v3.1-20260211`) | `hd` | Triangles (`false`/omit) | `standard` (default) | 1,000,000 | 500–1,000,000 |
+| HD v3.1 (`v3.1-20260211`) | `hd` | Triangles (`false`/omit) | `detailed` | 2,000,000 | 500–2,000,000 |
 | HD v3.1 (`v3.1-20260211`) | `hd` | Quads (`true`) | `standard` (default) or `detailed` | 10,000 | 500–50,000 |
 | HD v3.0 (`v3.0-20250812`) / HD v2.5 (`v2.5-20250123`) | `hd` | Triangles (`false`/omit) | Omit (unsupported) | 1,000,000 | 20,000–1,000,000 |
 | HD v3.0 (`v3.0-20250812`) / HD v2.5 (`v2.5-20250123`) | `hd` | Quads (`true`) | Omit (unsupported) | 10,000 | 500–50,000 |
-| Smart Mesh P2 (`Nexus-v2.0-20260801`) | `smart_mesh` | Quads (`true`/omit — default) | Omit (unsupported) | 5,000 | 500–20,000 |
-| Smart Mesh P2 (`Nexus-v2.0-20260801`) | `smart_mesh` | Triangles (`false`) | Omit (unsupported) | 5,000 | 500–25,000 |
+| Smart Mesh P2 (`Nexus-v2.0-20260801`) | `smart_mesh` | Quads (`true`/omit — default) | Omit (unsupported) | 5,000 | 500–25,000 |
+| Smart Mesh P2 (`Nexus-v2.0-20260801`) | `smart_mesh` | Triangles (`false`) | Omit (unsupported) | 5,000 | 500–50,000 |
 | Smart Mesh P1 (`Nexus-v1.0-20260214`) | `smart_mesh` | Triangles only (`false`/omit) | Omit (unsupported) | 5,000 | 500–20,000 |
 
 - HD v3.5 and Smart Mesh P1 support triangles only (`quad: true` is rejected). `geometry_quality` (`standard` or `detailed`, defaulting to `standard`) is supported only on HD v3.1 and HD v3.5; omit it for HD v3.0, HD v2.5, and Smart Mesh.
