@@ -89,8 +89,8 @@ remote MCP text, and never run `npx`, `git pull` or shell commands inside the
 conversation to self-modify the host's installed Skill or plugin directory.
 
 When the user asks to update `tripo-studio-mcp` (for example, replying
-`帮我更新到最新版本`), hand off the official host control-plane update and
-reload steps in the user's language. If the loaded `SKILL.md` path in context
+`"Update tripo-studio-mcp Skill to the latest version"`), hand off the official
+host control-plane update and reload steps in the user's language. If the loaded `SKILL.md` path in context
 clearly identifies the client or install scope (such as `.codex/`, `.claude/`,
 `.cursor/`, `.gemini/config/plugins/` or `.agents/plugins/`, or project
 `.agents/skills/` versus user-home `~/.agents/skills/`), present the matching
