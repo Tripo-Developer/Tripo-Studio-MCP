@@ -3,11 +3,33 @@
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 NAME = "tripo-studio-mcp"
 SKILL = Path("skills") / NAME
+SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+BODY_RELEASE = re.compile(r"^Skill release:[ \t]*(\S+)[ \t]*$", re.MULTILINE)
+KEY_LINE = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*):(?:[ \t]+(.*)|[ \t]*)$")
+YAML_NON_STR_WORDS = {
+    "null", "Null", "NULL", "~",
+    "true", "True", "TRUE", "false", "False", "FALSE",
+    "yes", "Yes", "YES", "no", "No", "NO",
+    "on", "On", "ON", "off", "Off", "OFF",
+    ".inf", ".Inf", ".INF", "+.inf", "-.inf", ".nan", ".NaN", ".NAN",
+}
+YAML_NUM_OR_DATE = re.compile(
+    r"^(?:[-+]?(?:0|[1-9][0-9_]*)|0x[0-9a-fA-F_]+|0o?[0-7_]+|"
+    r"[-+]?(?:[0-9][0-9_]*\.[0-9_]*(?:[eE][-+]?[0-9]+)?|\.[0-9_]+(?:[eE][-+]?[0-9]+)?|[0-9][0-9_]*[eE][-+]?[0-9]+)|"
+    r"\d{4}-\d{2}-\d{2}(?:[Tt ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?)$"
+)
+DIRECT_MANIFESTS = (
+    "plugin.json",
+    ".antigravity-plugin/plugin.json",
+    ".claude-plugin/plugin.json",
+    ".cursor-plugin/plugin.json",
+)
 MARKETPLACES = (
     ".agents/plugins/marketplace.json",
     ".claude-plugin/marketplace.json",
@@ -36,7 +58,102 @@ LINK = re.compile(r"\]\(<?([^\s)>]+)>?(?:\s+[\"'][^)]*[\"'])?\)")
 URL = re.compile(r"(?:https?://|(?<!:)//)[^\s<>\"'`\)\]]+", re.IGNORECASE)
 
 
+def _parse_nested_string_scalar(raw_val, line_no):
+    if not raw_val or raw_val.startswith("#"):
+        raise ValueError(f"line {line_no}: empty metadata value")
+    if raw_val.startswith(("[", "{", ">", "|")):
+        raise ValueError(f"line {line_no}: unsupported nested collection or block in metadata")
+    if raw_val[0] in ('"', "'"):
+        quote = raw_val[0]
+        cur = raw_val[1:]
+        pos = 0
+        while pos < len(cur):
+            if quote == '"' and cur[pos] == "\\":
+                pos += 2
+                continue
+            if quote == "'" and cur[pos:pos + 2] == "''":
+                pos += 2
+                continue
+            if cur[pos] == quote:
+                inner = cur[:pos]
+                trailing = cur[pos + 1:].strip()
+                if trailing and not trailing.startswith("#"):
+                    raise ValueError(f"line {line_no}: trailing content after closing quote")
+                val = inner if quote == '"' else inner.replace("''", "'")
+                if not val.strip():
+                    raise ValueError(f"line {line_no}: metadata value must be non-empty")
+                return val
+            pos += 1
+        raise ValueError(f"line {line_no}: unterminated quoted metadata value")
+
+    plain = re.split(r"[ \t]#", raw_val, maxsplit=1)[0].rstrip()
+    if not plain or plain in YAML_NON_STR_WORDS or YAML_NUM_OR_DATE.match(plain):
+        raise ValueError(f"line {line_no}: metadata values must be strings")
+    if re.search(r":(?:\s|$)", plain):
+        raise ValueError(f"line {line_no}: unquoted ': ' in metadata value")
+    return plain
+
+
+def _extract_frontmatter_version(frontmatter):
+    if not re.search(rf"^name: {re.escape(NAME)}$", frontmatter, re.MULTILINE):
+        raise ValueError("expected Skill name in frontmatter")
+    if not re.search(r"^description: +\S", frontmatter, re.MULTILINE):
+        raise ValueError("expected non-empty Skill description in frontmatter")
+
+    in_meta = False
+    saw_meta = False
+    meta_indent = None
+    meta_entries = {}
+    for idx, line in enumerate(frontmatter.splitlines(), start=1):
+        if "\t" in line:
+            raise ValueError(f"line {idx}: tab indentation is not allowed in frontmatter")
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if indent == 0:
+            top = KEY_LINE.match(line)
+            if not top:
+                raise ValueError(f"line {idx}: invalid top-level frontmatter entry")
+            key_name, rest = top.group(1), (top.group(2) or "").strip()
+            if key_name == "metadata":
+                if rest and not rest.startswith("#"):
+                    raise ValueError(f"line {idx}: expected 'metadata:' mapping header")
+                if saw_meta:
+                    raise ValueError(f"line {idx}: duplicate top-level 'metadata' key")
+                in_meta = True
+                saw_meta = True
+                meta_indent = None
+            else:
+                if not rest or rest.startswith("#"):
+                    raise ValueError(f"line {idx}: top-level key '{key_name}' must have an inline value")
+                in_meta = False
+            continue
+        if in_meta:
+            if meta_indent is None:
+                meta_indent = indent
+            elif indent != meta_indent:
+                raise ValueError(f"line {idx}: inconsistent metadata indentation")
+            km = KEY_LINE.match(line[indent:])
+            if not km:
+                raise ValueError(f"line {idx}: expected 'key: value' inside metadata")
+            sub_key = km.group(1)
+            if sub_key in meta_entries:
+                raise ValueError(f"line {idx}: duplicate metadata.{sub_key} key")
+            meta_entries[sub_key] = _parse_nested_string_scalar((km.group(2) or "").strip(), idx)
+        else:
+            raise ValueError(f"line {idx}: unexpected indented line outside metadata")
+
+    if not saw_meta or not meta_entries:
+        raise ValueError("expected frontmatter metadata.version matching X.Y.Z")
+    version_val = meta_entries.get("version")
+    if not version_val or not SEMVER.fullmatch(version_val):
+        raise ValueError(f"expected frontmatter metadata.version matching X.Y.Z, got {version_val!r}")
+    return version_val
+
+
 def validate(root):
+    root = Path(root).resolve()
     errors = []
 
     def problem(path, message):
@@ -52,21 +169,16 @@ def validate(root):
         problem(path, "expected a readable JSON object")
         return {}
 
-    versions = set()
-    for path in (
-        "plugin.json",
-        ".antigravity-plugin/plugin.json",
-        ".claude-plugin/plugin.json",
-        ".cursor-plugin/plugin.json",
-    ):
+    version_locations = {}
+    for path in DIRECT_MANIFESTS:
         data = manifest(path)
         if data.get("name") != NAME or not isinstance(data.get("description"), str) or not data["description"].strip():
             problem(path, "expected the shared plugin name and a description")
         version = data.get("version")
-        if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        if not isinstance(version, str) or not SEMVER.fullmatch(version):
             problem(path, "expected a release version such as 0.1.0")
         else:
-            versions.add(version)
+            version_locations[path] = version
         if path.startswith(".antigravity-plugin"):
             unknown = sorted(set(data) - ANTIGRAVITY_MANIFEST_KEYS)
             if unknown:
@@ -94,8 +206,6 @@ def validate(root):
                 problem(path, "expected a valid relative logo file path")
         if any(key in data for key in ("mcp", "mcpServers", "apps")):
             problem(path, "keep MCP connection configuration outside the public package")
-    if len(versions) > 1:
-        problem("plugin manifests", "versions differ")
 
     for path in MARKETPLACES:
         data = manifest(path)
@@ -107,18 +217,51 @@ def validate(root):
             problem(path, "expected one marketplace entry pointing to the root plugin")
         elif path.startswith(".cursor-plugin"):
             entry_version = entries[0].get("version")
-            if not isinstance(entry_version, str) or entry_version not in versions:
-                problem(path, "expected Cursor marketplace plugin entry version to match plugin.json")
+            if not isinstance(entry_version, str) or not SEMVER.fullmatch(entry_version):
+                problem(path, "expected Cursor marketplace plugin entry version such as 0.1.0")
+            else:
+                version_locations[path] = entry_version
 
     entry = root / SKILL / "SKILL.md"
+    entry_rel = entry.relative_to(root)
     try:
         text = entry.read_text(encoding="utf-8")
         frontmatter = re.match(r"\A---\n(.*?)\n---\n", text, re.DOTALL)
-        if (not frontmatter or not re.search(rf"^name: {NAME}$", frontmatter[1], re.MULTILINE)
-                or not re.search(r"^description: +\S", frontmatter[1], re.MULTILINE)):
-            problem(entry.relative_to(root), "expected Skill name and description in frontmatter")
+        if not frontmatter:
+            problem(entry_rel, "expected YAML frontmatter delimiters")
+        else:
+            try:
+                fm_version = _extract_frontmatter_version(frontmatter[1])
+                version_locations[f"{entry_rel}#metadata.version"] = fm_version
+            except ValueError as exc:
+                problem(entry_rel, str(exc))
+
+        body_releases = BODY_RELEASE.findall(text)
+        if len(body_releases) != 1 or not SEMVER.fullmatch(body_releases[0]):
+            problem(entry_rel, "expected exactly one 'Skill release: X.Y.Z' line")
+        else:
+            body_version = body_releases[0]
+            version_locations[f"{entry_rel}#Skill release"] = body_version
+            if "# Tripo Studio MCP" not in text:
+                problem(entry_rel, "expected '# Tripo Studio MCP' heading")
+            else:
+                after_h1 = text.split("# Tripo Studio MCP", 1)[1].strip()
+                if f"Skill release: {body_version}" not in after_h1[:100]:
+                    problem(entry_rel, "expected 'Skill release: X.Y.Z' within 100 chars after '# Tripo Studio MCP'")
+
+        for raw_link in LINK.findall(text):
+            parsed = urlsplit(raw_link)
+            if not parsed.scheme and not parsed.netloc and parsed.fragment:
+                problem(entry_rel, f"relative Skill link must omit #fragment: {raw_link}")
     except OSError:
-        problem(entry.relative_to(root), "missing Skill entry point")
+        problem(entry_rel, "missing Skill entry point")
+
+    if len(version_locations) == 7 and len(set(version_locations.values())) > 1:
+        details = ", ".join(f"{k}={v}" for k, v in sorted(version_locations.items()))
+        problem("version parity", f"expected identical version across all 7 locations ({details})")
+    elif len(set(version_locations.values())) > 1:
+        details = ", ".join(f"{k}={v}" for k, v in sorted(version_locations.items()))
+        problem("version parity", f"versions differ across package metadata ({details})")
 
     for name in ("mcp.json", ".mcp.json", "mcp_config.json", ".app.json"):
         if (root / name).exists():
@@ -174,7 +317,80 @@ def validate(root):
     return errors
 
 
+def _run_self_tests():
+    def write_fixture(base, ver="0.1.7"):
+        for sub in (".agents/plugins", ".antigravity-plugin", ".claude-plugin", ".cursor-plugin",
+                    "assets", "skills/tripo-studio-mcp/references"):
+            (base / sub).mkdir(parents=True, exist_ok=True)
+        (base / "assets/logo.png").write_text("logo", encoding="utf-8")
+        (base / "README.md").write_text("# Tripo Studio MCP\n", encoding="utf-8")
+        (base / "INSTALL.md").write_text("# Install\n", encoding="utf-8")
+        (base / "plugin.json").write_text(
+            json.dumps({"name": NAME, "version": ver, "description": "ok"}), encoding="utf-8")
+        (base / ".claude-plugin/plugin.json").write_text(
+            json.dumps({"name": NAME, "version": ver, "description": "ok"}), encoding="utf-8")
+        (base / ".antigravity-plugin/plugin.json").write_text(
+            json.dumps({"name": NAME, "displayName": "Tripo Studio", "version": ver,
+                        "description": "ok", "logo": "assets/logo.png"}), encoding="utf-8")
+        (base / ".cursor-plugin/plugin.json").write_text(
+            json.dumps({"name": NAME, "version": ver, "description": "ok",
+                        "logo": "assets/logo.png", "skills": ["./skills/tripo-studio-mcp"]}), encoding="utf-8")
+        (base / ".agents/plugins/marketplace.json").write_text(
+            json.dumps({"name": "tripo-studio", "plugins": [
+                {"name": NAME, "source": {"source": "local", "path": "./"}}]}), encoding="utf-8")
+        (base / ".claude-plugin/marketplace.json").write_text(
+            json.dumps({"name": "tripo-studio", "plugins": [{"name": NAME, "source": "./"}]}), encoding="utf-8")
+        (base / ".cursor-plugin/marketplace.json").write_text(
+            json.dumps({"name": "tripo-studio", "plugins": [
+                {"name": NAME, "source": "./", "version": ver}]}), encoding="utf-8")
+        (base / "skills/tripo-studio-mcp/references/guide.md").write_text("# Guide\n", encoding="utf-8")
+        (base / "skills/tripo-studio-mcp/SKILL.md").write_text(
+            f'---\nname: {NAME}\ndescription: Valid Skill.\nmetadata:\n  version: "{ver}"\n---\n\n'
+            f"# Tripo Studio MCP\n\nSkill release: {ver}\n\nSee [Guide](references/guide.md).\n",
+            encoding="utf-8",
+        )
+
+    with tempfile.TemporaryDirectory(prefix="tripo-pkg-check-") as tmp:
+        fx = Path(tmp).resolve()
+        write_fixture(fx, "0.1.7")
+        if validate(fx):
+            raise AssertionError(f"expected clean fixture to pass, got {validate(fx)}")
+
+        # 7-way drift checks: mutating any single one of the 7 version locations must fail validation.
+        for manifest_rel in DIRECT_MANIFESTS:
+            write_fixture(fx, "0.1.7")
+            obj = json.loads((fx / manifest_rel).read_text(encoding="utf-8"))
+            obj["version"] = "0.1.6"
+            (fx / manifest_rel).write_text(json.dumps(obj), encoding="utf-8")
+            if not any("version parity" in e for e in validate(fx)):
+                raise AssertionError(f"expected 7-way version drift failure for {manifest_rel}")
+
+        write_fixture(fx, "0.1.7")
+        mp = json.loads((fx / ".cursor-plugin/marketplace.json").read_text(encoding="utf-8"))
+        mp["plugins"][0]["version"] = "0.1.6"
+        (fx / ".cursor-plugin/marketplace.json").write_text(json.dumps(mp), encoding="utf-8")
+        if not any("version parity" in e for e in validate(fx)):
+            raise AssertionError("expected 7-way version drift failure for .cursor-plugin/marketplace.json")
+
+        for bad_skill in (
+            f'---\nname: {NAME}\ndescription: Valid.\nmetadata:\n  version: "0.1.6"\n---\n\n# Tripo Studio MCP\n\nSkill release: 0.1.7\n',
+            f'---\nname: {NAME}\ndescription: Valid.\nmetadata:\n  version: "0.1.7"\n---\n\n# Tripo Studio MCP\n\nSkill release: 0.1.6\n',
+            f'---\nname: {NAME}\ndescription: Valid.\n---\n\n# Tripo Studio MCP\n\nSkill release: 0.1.7\n',
+            f'---\nname: {NAME}\ndescription:\nmetadata:\n  version: "0.1.7"\n---\n\n# Tripo Studio MCP\n\nSkill release: 0.1.7\n',
+            f'---\nname: {NAME}\ndescription: Valid.\nmetadata:\n  version: "0.1.7"\n  version: "0.1.7"\n---\n\n# Tripo Studio MCP\n\nSkill release: 0.1.7\n',
+            f'---\nname: {NAME}\ndescription: Valid.\nmetadata:\n  version: 123\n---\n\n# Tripo Studio MCP\n\nSkill release: 0.1.7\n',
+            f'---\nname: {NAME}\ndescription: Valid.\nmetadata:\n  version: "0.1.7"\n---\n\n# Tripo Studio MCP\n\nSkill release:\n0.1.7\n',
+            f'---\nname: {NAME}\ndescription: Valid.\nmetadata:\n  version: "0.1.7"\n---\n\n# Tripo Studio MCP\n\n{"x" * 120}\n\nSkill release: 0.1.7\n',
+            f'---\nname: {NAME}\ndescription: Valid.\nmetadata:\n  version: "0.1.7"\n---\n\n# Tripo Studio MCP\n\nSkill release: 0.1.7\n\n[Guide](references/guide.md#guide)\n',
+        ):
+            write_fixture(fx, "0.1.7")
+            (fx / "skills/tripo-studio-mcp/SKILL.md").write_text(bad_skill, encoding="utf-8")
+            if not validate(fx):
+                raise AssertionError(f"expected defect rejection for SKILL.md variant: {bad_skill!r}")
+
+
 if __name__ == "__main__":
+    _run_self_tests()
     root = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]).resolve()
     errors = validate(root)
     if errors:

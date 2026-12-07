@@ -19,8 +19,8 @@ Skill entries.
 The [Skills.sh entry](https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-mcp) and [ClawHub listing](https://clawhub.ai/tripo-ai/skills/tripo-studio-mcp) point to this GitHub repository and update automatically when a new release is tagged.
 
 Open a new session and follow [Verify the Skill](#verify-the-skill).
-Use `npx skills check` to check for updates and
-`npx skills update tripo-studio-mcp` to apply them. Use
+Use `npx skills check` to check for updates, then run
+`npx skills update tripo-studio-mcp --project` in the project root for a project install or `npx skills update tripo-studio-mcp -g` for a global user install, and open a new session. Use
 `npx skills remove tripo-studio-mcp` to uninstall, adding `-g` if installed globally.
 
 The Skills CLI installs the instructions and references. Next, [connect Tripo
@@ -35,7 +35,7 @@ codex plugin marketplace add Tripo-Developer/Tripo-Studio-MCP
 codex plugin add tripo-studio-mcp@tripo-studio
 ```
 
-Open a new Codex session. To update, run `codex plugin marketplace upgrade tripo-studio`, then refresh the plugin in your client. To uninstall, run `codex plugin remove tripo-studio-mcp@tripo-studio`.
+Open a new Codex session. To update, run `codex plugin marketplace upgrade tripo-studio` (if `~/.codex/config.toml` pins a custom marketplace `ref`, clear or update that `ref` so it tracks `main`), then refresh the plugin in your client and open a new session. To uninstall, run `codex plugin remove tripo-studio-mcp@tripo-studio`.
 
 ## Claude Code
 
@@ -46,7 +46,7 @@ Run these commands inside Claude Code:
 /plugin install tripo-studio-mcp@tripo-studio
 ```
 
-Use `/reload-plugins` or start a new session. To update, refresh the marketplace and update the plugin from `/plugin`. To uninstall, use `/plugin uninstall tripo-studio-mcp@tripo-studio`.
+Use `/reload-plugins` or start a new session. To update, refresh the `tripo-studio` marketplace and update `tripo-studio-mcp@tripo-studio` from `/plugin`, then run `/reload-plugins` (third-party GitHub marketplaces default to manual updates; you can enable **Auto-update** for `tripo-studio` under `/plugin` → Marketplaces). To uninstall, use `/plugin uninstall tripo-studio-mcp@tripo-studio`.
 
 ## Cursor
 
