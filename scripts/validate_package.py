@@ -54,6 +54,10 @@ INTERNAL = re.compile(
     r"github\.com[:/]vast-enterprise(?:/|\b)",
     re.IGNORECASE,
 )
+CJK = re.compile(
+    r"[\u1100-\u11ff\u2e80-\u33ff\u3400-\u4dbf\u4e00-\u9fff"
+    r"\uac00-\ud7af\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef\U00020000-\U000323af]"
+)
 LINK = re.compile(r"\]\(<?([^\s)>]+)>?(?:\s+[\"'][^)]*[\"'])?\)")
 URL = re.compile(r"(?:https?://|(?<!:)//)[^\s<>\"'`\)\]]+", re.IGNORECASE)
 
@@ -282,6 +286,8 @@ def validate(root):
             continue
         if INTERNAL.search(unquote(text)):
             problem(relative, "contains an internal link or test environment identifier")
+        if CJK.search(text) or CJK.search(unquote(text)):
+            problem(relative, "contains non-English CJK characters; keep public package text and examples in English")
         for raw in URL.findall(text):
             try:
                 url = urlsplit(raw)
@@ -387,6 +393,27 @@ def _run_self_tests():
             (fx / "skills/tripo-studio-mcp/SKILL.md").write_text(bad_skill, encoding="utf-8")
             if not validate(fx):
                 raise AssertionError(f"expected defect rejection for SKILL.md variant: {bad_skill!r}")
+
+        for rel_target, bad_cjk_text in (
+            (
+                "skills/tripo-studio-mcp/SKILL.md",
+                f'---\nname: {NAME}\ndescription: Valid.\nmetadata:\n  version: "0.1.7"\n---\n\n'
+                "# Tripo Studio MCP\n\nSkill release: 0.1.7\n\nNote: \u63d0\u793a\uff1aexample\n",
+            ),
+            (
+                "skills/tripo-studio-mcp/references/guide.md",
+                "# Guide\n\nReply `\u5e2e\u6211\u66f4\u65b0` to upgrade.\n",
+            ),
+            (
+                "skills/tripo-studio-mcp/references/guide.md",
+                "# Guide\n\nEncoded CJK: %E4%B8%AD%E6%96%87\n",
+            ),
+        ):
+            write_fixture(fx, "0.1.7")
+            (fx / rel_target).write_text(bad_cjk_text, encoding="utf-8")
+            errs = validate(fx)
+            if not any("non-English CJK characters" in e for e in errs):
+                raise AssertionError(f"expected CJK rejection for {rel_target}, got {errs}")
 
 
 if __name__ == "__main__":
