@@ -46,6 +46,8 @@ Paste this prompt into an agent that can run setup commands:
 
    For other MCP-compatible clients, use the Skills CLI above or see the [installation guide](INSTALL.md). Choose either the Skills CLI or the native plugin per client to avoid duplicate Skill entries.
 
+   > **Upgrading from an older version?** Skill releases prior to `0.1.9` (including unversioned installs) are deprecated, and earlier unversioned installs cannot detect newer releases automatically. Re-run the install or update command once to upgrade to `0.1.9` or later.
+
 2. **Connect to Tripo Studio MCP** at `https://msapi.tripo3d.ai/mcp` using OAuth and complete Tripo sign-in in your browser. See [Connect to Tripo Studio MCP](INSTALL.md#connect-to-tripo-studio-mcp) for client-specific commands.
 
 3. **Verify the connection** in a new session with a read-only prompt:

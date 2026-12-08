@@ -18,6 +18,8 @@ Skill entries.
 
 The [Skills.sh entry](https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-mcp) points to this GitHub repository and updates automatically when a new release is tagged.
 
+> **Upgrading from an older version?** Skill releases prior to `0.1.9` (including unversioned installs) are deprecated, and earlier unversioned installs cannot detect newer releases automatically. Re-run the install or update command once to upgrade to `0.1.9` or later.
+
 Open a new session and follow [Verify the Skill](#verify-the-skill).
 Use `npx skills check` to check for updates, then run
 `npx skills update tripo-studio-mcp --project` in the project root for a project install or `npx skills update tripo-studio-mcp -g` for a global user install, and open a new session. Use
