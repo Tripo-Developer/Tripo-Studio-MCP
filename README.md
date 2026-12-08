@@ -1,6 +1,6 @@
 # Tripo Studio MCP
 
-Create, refine, rig, animate, and export 3D models with Tripo Studio directly from **Codex**, **Claude Code**, **Cursor**, **Antigravity**, and other MCP-compatible clients.
+Create, refine, rig, animate, and export 3D models with Tripo Studio directly from **Codex**, **Claude Code**, **Antigravity**, and other MCP-compatible clients.
 
 This repository packages the **companion Skill** and native plugin manifests for **Tripo Studio MCP**. Connect the remote MCP server to access Studio tools, and install the Skill so your agent follows Tripo Studio workflows, delivery rules, and recovery best practices.
 
@@ -36,16 +36,15 @@ Paste this prompt into an agent that can run setup commands:
    npx skills add Tripo-Developer/Tripo-Studio-MCP --skill tripo-studio-mcp
    ```
 
-   To target a specific client, pass `-a codex`, `-a claude-code`, `-a cursor`, or `-a antigravity` (add `-g` for a global user install), or use the native plugin method in the [installation guide](INSTALL.md):
+   To target a specific client with the Skills CLI, pass `-a codex`, `-a claude-code`, or `-a antigravity` (add `-g` for a global user install), or use a native plugin:
 
-   | Client | Native install | Skills CLI target |
+   | Client | Native plugin install | Skills CLI target |
    | --- | --- | --- |
    | **Codex** | `codex plugin marketplace add Tripo-Developer/Tripo-Studio-MCP` -> `codex plugin add tripo-studio-mcp@tripo-studio` | `-a codex` |
    | **Claude Code** | `/plugin marketplace add Tripo-Developer/Tripo-Studio-MCP` -> `/plugin install tripo-studio-mcp@tripo-studio` | `-a claude-code` |
-   | **Cursor** | Cursor Marketplace or local clone ([guide](INSTALL.md#cursor)) | `-a cursor` |
    | **Antigravity** | `agy plugin install https://github.com/Tripo-Developer/Tripo-Studio-MCP` ([guide](INSTALL.md#antigravity)) | `-a antigravity` |
 
-   Choose either the Skills CLI or the native plugin per client to avoid duplicate Skill entries.
+   For other MCP-compatible clients, use the Skills CLI above or see the [installation guide](INSTALL.md). Choose either the Skills CLI or the native plugin per client to avoid duplicate Skill entries.
 
 2. **Connect to Tripo Studio MCP** at `https://msapi.tripo3d.ai/mcp` using OAuth and complete Tripo sign-in in your browser. See [Connect to Tripo Studio MCP](INSTALL.md#connect-to-tripo-studio-mcp) for client-specific commands.
 
@@ -65,7 +64,7 @@ You can also attach a reference image and ask the agent to turn it into a textur
 
 - [`INSTALL.md`](INSTALL.md) — Detailed setup, OAuth connection, update, and uninstall steps per client.
 - [`skills/tripo-studio-mcp/`](skills/tripo-studio-mcp/SKILL.md) — Core Skill entry point and task references.
-- `plugin.json`, `.claude-plugin/`, `.cursor-plugin/`, `.antigravity-plugin/` — Native plugin manifests kept in version sync with releases.
+- `plugin.json`, `.claude-plugin/`, `.antigravity-plugin/` — Native plugin manifests kept in version sync with releases.
 
 ## Support
 
