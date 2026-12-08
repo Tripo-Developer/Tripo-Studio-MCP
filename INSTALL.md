@@ -16,7 +16,7 @@ project, or add `-g` to install for your user account. Choose either
 the Skills CLI or the native plugin for each client to avoid duplicate
 Skill entries.
 
-The [Skills.sh entry](https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-mcp) and [ClawHub listing](https://clawhub.ai/tripo-ai/skills/tripo-studio-mcp) point to this GitHub repository and update automatically when a new release is tagged.
+The [Skills.sh entry](https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-mcp) points to this GitHub repository and updates automatically when a new release is tagged.
 
 Open a new session and follow [Verify the Skill](#verify-the-skill).
 Use `npx skills check` to check for updates, then run
@@ -80,15 +80,7 @@ git clone https://github.com/Tripo-Developer/Tripo-Studio-MCP.git "$HOME/.gemini
 
 Open **Customizations → Installed** in the Antigravity App (or the **Customizations** dropdown in the Antigravity IDE) to confirm **Tripo Studio** is listed with the `tripo-studio-mcp` Skill and starter prompts. To update a local checkout, pull the latest commit. To uninstall, use **Customizations → Installed** or remove the cloned folder.
 
-## OpenClaw / ClawHub
-
-Install the published Skill from [ClawHub (`@tripo-ai`)](https://clawhub.ai/tripo-ai/skills/tripo-studio-mcp):
-
-```sh
-openclaw skills install tripo-studio-mcp
-# or with the ClawHub CLI
-npx clawhub install tripo-studio-mcp
-```
+## Other compatible clients
 
 For other compatible clients, install the entire [`skills/tripo-studio-mcp/`](skills/tripo-studio-mcp/) folder using the client's Skill installation instructions. Keep `SKILL.md` and `references/` together when installing or updating.
 

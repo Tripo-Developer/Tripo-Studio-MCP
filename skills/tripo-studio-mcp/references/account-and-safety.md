@@ -115,5 +115,3 @@ client first; otherwise provide the concise matrix below. Keep `SKILL.md` and
   - CLI plugin install: run `agy plugin install https://github.com/Tripo-Developer/Tripo-Studio-MCP`.
   - Local Git clone (`$HOME/.gemini/config/plugins/tripo-studio-mcp` or `.agents/plugins/tripo-studio-mcp`): run `git pull --ff-only` in that plugin directory.
   - Reload: reopen **Customizations → Installed** or start a new session.
-- **OpenClaw / [ClawHub](https://clawhub.ai/tripo-ai/skills/tripo-studio-mcp)**:
-  - Run `openclaw skills update tripo-studio-mcp` or `npx clawhub update tripo-studio-mcp`, then start a new session.
