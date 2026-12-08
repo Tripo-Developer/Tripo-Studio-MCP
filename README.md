@@ -28,7 +28,6 @@ Or follow the manual steps below:
    You can also browse and install this Skill from the public registries that sync with this repository:
 
    - **Skills.sh:** [tripo-developer/tripo-studio-mcp](https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-mcp) (`npx skills add Tripo-Developer/Tripo-Studio-MCP --skill tripo-studio-mcp`)
-   - **ClawHub (OpenClaw):** [tripo-ai/skills/tripo-studio-mcp](https://clawhub.ai/tripo-ai/skills/tripo-studio-mcp) (`openclaw skills install tripo-studio-mcp` or `npx clawhub install tripo-studio-mcp`)
    - **Antigravity:** `agy plugin install https://github.com/Tripo-Developer/Tripo-Studio-MCP`, or via local plugin checkout in the [installation guide](INSTALL.md#antigravity)
 
    To target a specific client with the Skills CLI, add `-a codex`, `-a claude-code`, `-a cursor`, or `-a antigravity`. The [installation guide](INSTALL.md) also covers native plugins, manual installation, and updates.
