@@ -36,8 +36,8 @@ geometry) attached to the rigged model; to bake attached clips into an exported
 `tripo_export_model.animations` (omitting `animations` exports geometry/rig
 only). After success, deliver `task.retarget_result.download_url` (with
 `animation_clip` filename and `expires_at`) when provided, or call
-`tripo_get_model_asset` to inspect all attached `animations` (and the rigged
-model's `model_url` when needed). Re-query the task or model asset if a signed
+`tripo_get_model_asset` to inspect all attached `animations` (and call
+`tripo_export_model` to download the rigged mesh). Re-query the task or model asset if a signed
 link expires.
 
 When an operation requires explicit part names (such as `tripo_smart_low_poly_model`, or part-scoped `tripo_complete_model` / `tripo_texture_model`), use the source model's server-provided `part_names` with `parts_known=true`. For full-model completion of all parts via `tripo_complete_model`, omit `part_names` without requiring a prior part-catalogue read or blocking on `parts_known=false`. When the user requests completion of specific selected parts, pass their exact names from a trusted `parts_known=true` catalogue; if trusted names are unavailable, stop that selected-part step and explain what input is needed without guessing names or silently expanding to full completion. Geometry node labels from a downloaded file are useful for display and selection in the client. Use the server-provided directory for tool arguments.
