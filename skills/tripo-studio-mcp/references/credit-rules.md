@@ -76,7 +76,7 @@ and membership/trial conditions. If texture resolution is unspecified, do not
 invent one to give a single total. State that this is a reference rule, not the
 account's final charge, then stop without tools or a submission offer.
 
-A supported component calculation can be explained: HD base 15 + 2K texture 10
+A supported component calculation can be explained: HD v3.1 base 15 + 2K texture 10
 = **25 reference credits**, assuming those are the selected components with no
 other add-ons or allowances. Do not apply that sum to an unspecified request.
 A hard account-specific spending cap still needs verification/enforcement that
