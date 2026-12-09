@@ -2,12 +2,12 @@
 name: tripo-studio-mcp
 description: Use the connected Tripo Studio MCP to create 3D models from text or images, edit geometry and materials, rig or animate models, import or export files, and track or recover Tripo tasks. Use when the user asks for these workflows in Tripo Studio.
 metadata:
-  version: "0.1.10"
+  version: "0.1.11"
 ---
 
 # Tripo Studio MCP
 
-Skill release: 0.1.10
+Skill release: 0.1.11
 
 Use connected tool descriptions and input schemas as the contract. Preserve requested subject, literal text, topology, limits and stopping point.
 Resolve every bundled read to an absolute file_path using the installed
@@ -85,9 +85,11 @@ is not success. Stop at terminal state; use new result IDs
 for dependent work and stop dependent writes after failed or unresolved steps.
 
 Deliver only the requested subset, even when results contain additional views
-or assets. For model downloads, inspect the result asset before any format write.
-Provide its `model_url` when suitable; a same-format link request is not export
-authorization unless baked animations (`animations`) or explicit export options are requested. Report verified facts in the user's language.
+or assets. `tripo_get_model_asset` returns metadata, a preview `image_url`,
+`part_names`, and attached `animations` (never a downloadable model file). To
+download any 3D model file, call `tripo_export_model` for the requested format
+(and any export options or baked `animations`), then read `task.export_id` via
+`tripo_get_model_export`. Report verified facts in the user's language.
 
 ## Cost and trust
 

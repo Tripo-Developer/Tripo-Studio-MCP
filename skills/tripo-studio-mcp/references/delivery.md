@@ -17,23 +17,17 @@ URL and headers out of logs and shared conversations. Request a fresh grant if t
 
 ## Deliver assets and exports
 
-Inspect the successful result's model asset before any export or format write
-when delivering a model download. An existing `model_url` that meets the requested
-format (and needs no baked animations) is the deliverable; a same-format link
-request does not request export. However, `model_url` never contains baked
-retarget animations, so when the user wants a file with baked animations, call
-`tripo_export_model` with `animations` even if `model_url` already uses the
-requested extension.
-For an expired link, re-read that same asset. Check the returned `model_url`
-file extension: triangle models normally deliver `.glb` (so a GLB request does
-not require a new export when the existing link already points to a `.glb` and
-no baked animations or export options are needed),
-whereas quad-topology models (including Smart Mesh `Nexus-v2.0-20260801`, which
-defaults to `quad: true`) natively deliver `.fbx`; call `tripo_export_model`
-when converting to a different format (such as `.fbx` to `glb`), baking
-retarget animations, or applying explicit export options.
-After an import succeeds, read the new model asset before converting it.
-If import fails, report the failure and stop without exporting another asset.
+`tripo_get_model_asset` returns asset metadata, a preview `image_url`,
+authoritative `part_names`, and any attached retarget `animations`—it does not
+return a downloadable model file. To download a 3D model file in any format
+(`glb`, `fbx`, `obj`, `usdz`, `stl`, or `3mf`), submit `tripo_export_model`
+for the owned `source_model_id` and requested format (plus any explicit export
+options or baked `animations`), poll to success, and read `task.export_id` via
+`tripo_get_model_export` for its signed `download_url`. For an expired export
+link, re-read that same `export_id` with `tripo_get_model_export`.
+After an import succeeds, read the new model asset if metadata or `part_names`
+are needed before exporting. If import fails, report the failure and stop
+without exporting another asset.
 
 For an explicitly requested Blender FBX with embedded textures, use
 `format: fbx`, `fbx_preset: blender`, and `texture_packaging: embedded`
@@ -55,19 +49,19 @@ ordered array of up to 100 unique, non-empty retarget `task_id` strings
 
 | Result | Read and deliver |
 | --- | --- |
-| Model task | Use `tripo_get_model_asset` with the delivered `model_id` and use its `model_url` (and `animations` for attached retarget clips) if provided. |
+| Model task (preview / metadata) | Use `tripo_get_model_asset` with the delivered `model_id` for preview `image_url`, `part_names`, and attached `animations` (retarget clips). |
 | Image task | Use `tripo_get_image_asset` with each delivered `image_id` and use its `download_url` if provided. |
 | Motion task | Use `tripo_get_motion_asset` with the delivered `motion_id` and use its `download_url` if provided. |
 | Retarget task | Use `task.retarget_result.download_url` (with `animation_clip` filename and `expires_at`) when provided, or call `tripo_get_model_asset` with `task.retarget_result.model_id` to read and refresh signed links in `animations`. Retarget clips are standalone skeleton-only animations without mesh geometry. |
-| Conversion or explicit export settings | Use the existing model file if it already meets the requested output. Otherwise submit `tripo_export_model` for the chosen source and format. After success, use its `export_id` with `tripo_get_model_export` to read the file metadata and any `download_url`. |
+| Model file download / export | Submit `tripo_export_model` for the chosen `source_model_id` and format (with any requested export options or `animations`). After success, use its `export_id` with `tripo_get_model_export` to read the file metadata and signed `download_url`. |
 
 Report the actual format and asset ID. Give the authorized recipient the available link or the downloaded file when the host can verify it. When a signed link expires, re-query the same asset or export for a new link. When a successful task has an asset but no link, report the asset ID and that download is unavailable through this connection. Keep task IDs, asset IDs, and upload keys in their respective fields.
 
 ## GLB compatibility for Blender and other local tools
 
 Use this only when the user needs to open or process the asset in a tool that
-cannot read its GLB. Use the signed `model_url` or export `download_url`
-returned by MCP. If a download client gets HTTP 403 on a fresh link, try the
+cannot read its GLB. Use the signed export `download_url`
+returned by `tripo_get_model_export`. If a download client gets HTTP 403 on a fresh link, try the
 same URL once with the host's HTTP/2-capable curl. Use the returned URL as-is
 and send no MCP credentials to the download host. Keep the signed URL out of
 logs and shared messages.
