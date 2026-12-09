@@ -164,7 +164,7 @@ Open **Plugins**, search for **Tripo AI**, and follow Manus's authorization prom
 
 ## Verify the Skill
 
-In a new conversation, ask: “Use the Tripo Studio MCP Skill and read its credit rules. What is the reference base cost for an HD text-to-model request?” The bundled reference should give 15 credits for the base operation before applicable add-ons. This check works without calling MCP.
+In a new conversation, ask: “Use the Tripo Studio MCP Skill and read its credit rules. What is the reference base cost for an HD text-to-model request?” The answer should match the HD rows in [Credit rules](skills/tripo-studio-mcp/references/credit-rules.md) for the base operation before applicable add-ons. This check works without calling MCP.
 
 ## Verify the MCP connection
 
