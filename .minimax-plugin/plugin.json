@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "name": "tripo-studio-mcp",
+  "displayName": "Tripo Studio",
+  "version": "0.1.12",
+  "description": "Create 3D models from text or images, edit geometry and materials, rig or animate models, and export assets in Tripo Studio.",
+  "author": "VAST",
+  "icon": "assets/logo.png",
+  "category": "Studio",
+  "exampleQueries": [
+    "List up to two of my Tripo Studio model assets and two recent model tasks",
+    "Create a 3D toy robot with a white body, orange joints, and blue eyes, apply textures, and show the preview",
+    "Explain the Tripo Studio credit rules for an HD text-to-model request with 2K textures"
+  ],
+  "apps": [
+    "tripo-studio.app.json"
+  ],
+  "mcpServers": [],
+  "skills": [
+    "skills/tripo-studio-mcp/SKILL.md"
+  ]
+}
