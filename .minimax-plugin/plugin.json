@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "tripo-studio-mcp",
   "displayName": "Tripo Studio",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "description": "Create 3D models from text or images, edit geometry and materials, rig or animate models, and export assets in Tripo Studio.",
   "author": "VAST",
   "icon": "assets/logo.png",

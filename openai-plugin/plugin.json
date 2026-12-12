@@ -34,7 +34,7 @@
         "composerIcon": "./assets/logo.png"
       },
       "publication": {
-        "release_notes": "This release bundles the tripo-studio-mcp skill (v0.1.14) alongside the remote Tripo Studio MCP server. The skill guides multi-view generation, selective part editing, animation, and local delivery."
+        "release_notes": "This release bundles the tripo-studio-mcp skill (v0.1.15) alongside the remote Tripo Studio MCP server. The skill guides multi-view generation, selective part editing, animation, and local delivery."
       }
     }
   }
