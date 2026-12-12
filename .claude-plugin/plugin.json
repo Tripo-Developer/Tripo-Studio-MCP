@@ -1,5 +1,5 @@
 {
   "name": "tripo-studio-mcp",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "description": "Guide your agent through Tripo Studio MCP workflows for 3D generation, texturing, animation, and export."
 }

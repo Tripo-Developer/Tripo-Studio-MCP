@@ -2,12 +2,12 @@
 name: tripo-studio-mcp
 description: Use the connected Tripo Studio MCP to create 3D models from text or images, edit geometry and materials, rig or animate models, import or export files, and track or recover Tripo tasks. Use when the user asks for these workflows in Tripo Studio.
 metadata:
-  version: "0.1.14"
+  version: "0.1.15"
 ---
 
 # Tripo Studio MCP
 
-Skill release: 0.1.14
+Skill release: 0.1.15
 
 Follow the connected MCP server instructions and tool schemas. Resolve the
 references below relative to the installed `SKILL.md` directory.
