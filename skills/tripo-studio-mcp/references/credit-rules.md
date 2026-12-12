@@ -24,7 +24,7 @@ permissions and allowances are not evidence of the current account's tier.
 | Text, image or multiview Smart Mesh P2 | 100 | Paid plans available; Basic unavailable on MCP (no free trials via MCP) |
 
 Use P1/P2 aliases only when supported by the connected schema; see
-[Generation](generation.md). Do not assume a trial is unused or that an account
+[Generation](workflows.md). Do not assume a trial is unused or that an account
 can afford the listed cost.
 
 ## Options and processing rules

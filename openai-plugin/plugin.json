@@ -1,0 +1,41 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tripo-studio",
+  "version": "1.1.0",
+  "description": "Create 3D with Tripo Studio",
+  "author": {
+    "name": "VAST",
+    "url": "https://www.tripo3d.ai/"
+  },
+  "homepage": "https://studio.tripo3d.ai/",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Tripo AI",
+        "shortDescription": "Create 3D with Tripo Studio",
+        "longDescription": "Use your Tripo Studio account to create 3D assets from text or images, apply textures, and track generation progress and get preview and download links for finished models. Generation and editing depend on your Studio account permissions and available credits. Bring the resulting assets into your game, animation, or product design workflow.",
+        "developerName": "VAST",
+        "category": "Creativity",
+        "capabilities": [
+          "3D Model Generation",
+          "Image Preparation",
+          "Textures, Materials & UVs",
+          "Remeshing & Low-Poly Optimization",
+          "Segmentation & Part Completion",
+          "Rigging & Animation",
+          "Model Import & Export",
+          "Task & Asset Access"
+        ],
+        "websiteURL": "https://studio.tripo3d.ai/",
+        "supportURL": "https://www.tripo3d.ai/help",
+        "privacyPolicyURL": "https://www.tripo3d.ai/privacy",
+        "termsOfServiceURL": "https://www.tripo3d.ai/terms",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/logo.png"
+      },
+      "publication": {
+        "release_notes": "This release bundles the tripo-studio-mcp skill (v0.1.14) alongside the remote Tripo Studio MCP server. The skill guides multi-view generation, selective part editing, animation, and local delivery."
+      }
+    }
+  }
+}

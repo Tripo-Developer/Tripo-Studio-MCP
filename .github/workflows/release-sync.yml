@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   sync-release:
@@ -30,6 +30,7 @@ jobs:
           persist-credentials: false
 
       - name: Validate package and Cursor Marketplace / manifest version parity
+        id: validate
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name || '') }}
         run: |
@@ -59,8 +60,33 @@ jobs:
                       "Bump version in plugin.json, .antigravity-plugin/plugin.json, .cursor-plugin/plugin.json, .cursor-plugin/marketplace.json, "
                       "and .claude-plugin/plugin.json before tagging so Cursor Marketplace and agent plugins stay in sync."
                   )
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"tag={tag or 'v' + manifest_version}", file=output)
           print(f"Verified version {manifest_version} across all Antigravity, Cursor Marketplace, and Agent Plugin manifests")
           PY
+
+      - name: Build OpenAI plugin ZIP
+        run: python3 scripts/build_openai_zip.py
+
+      - name: Attach OpenAI plugin ZIP to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.validate.outputs.tag }}
+        run: |
+          # A tag can be pushed before its release is published.
+          if [[ "$GITHUB_EVENT_NAME" != "release" ]]; then
+            status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+              --header "Authorization: Bearer $GH_TOKEN" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG")
+            if [[ "$status" == 404 ]]; then
+              echo "::notice::No published GitHub Release for $RELEASE_TAG. Skipping ZIP upload."
+              exit 0
+            elif [[ "$status" != 200 ]]; then
+              echo "::error::GitHub Release lookup failed for $RELEASE_TAG (HTTP $status)"
+              exit 1
+            fi
+          fi
+          gh release upload "$RELEASE_TAG" dist/tripo-studio-*.zip --clobber
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
