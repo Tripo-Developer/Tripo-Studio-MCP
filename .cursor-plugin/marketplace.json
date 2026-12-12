@@ -11,7 +11,7 @@
       "name": "tripo-studio-mcp",
       "source": "./",
       "description": "Guide your agent through Tripo Studio MCP workflows for 3D generation, texturing, animation, and export.",
-      "version": "0.1.13",
+      "version": "0.1.14",
       "author": {
         "name": "VAST",
         "url": "https://www.tripo3d.ai/"
