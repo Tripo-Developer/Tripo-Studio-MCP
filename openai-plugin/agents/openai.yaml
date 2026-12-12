@@ -1,0 +1,11 @@
+interface:
+  display_name: "Tripo Studio MCP"
+  short_description: "Create, edit, animate, and export 3D models"
+  default_prompt: "Use $tripo-studio-mcp to turn this idea into a 3D model."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "tripo-studio"
+      description: "Generate, edit, and download 3D models with Tripo Studio"
+      transport: "streamable_http"
+      url: "https://msapi.tripo3d.ai/mcp"

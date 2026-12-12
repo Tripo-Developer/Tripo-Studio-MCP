@@ -2,14 +2,20 @@
 
 import json
 import re
+import shutil
 import sys
 import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-NAME = "tripo-studio-mcp"
-SKILL = Path("skills") / NAME
-SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+if __package__:
+    from . import build_openai_zip as openai_zip
+else:
+    import build_openai_zip as openai_zip
+
+NAME = openai_zip.NAME
+SKILL = openai_zip.SKILL
+SEMVER = openai_zip.SEMVER
 BODY_RELEASE = re.compile(r"^Skill release:[ \t]*(\S+)[ \t]*$", re.MULTILINE)
 KEY_LINE = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*):(?:[ \t]+(.*)|[ \t]*)$")
 YAML_NON_STR_WORDS = {
@@ -35,30 +41,11 @@ MARKETPLACES = (
     ".claude-plugin/marketplace.json",
     ".cursor-plugin/marketplace.json",
 )
-PUBLIC_HOSTS = {"studio.tripo3d.ai", "www.tripo3d.ai", "gltf-transform.dev",
-                "agent-plugins.org", "antigravity.google", "github.com"}
-PUBLIC_EXACT_URLS = {
-    "https://msapi.tripo3d.ai/mcp",
-    "https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-mcp",
-    "https://cursor.com/marketplace",
-}
 ANTIGRAVITY_MANIFEST_KEYS = {
     "$schema", "name", "displayName", "description", "version",
     "disabled", "logo", "suggestedPrompts", "skills", "author",
     "homepage", "repository", "license", "keywords", "extensions",
 }
-INTERNAL = re.compile(
-    r"feishu\.cn|larksuite\.com|devops\.tripo3d\.ai|vast-internal\.com|"
-    r"\b(?:env-forrest-mcp|env-creation|env-base)\b|\.svc\.cluster\.local|"
-    r"github\.com[:/]vast-enterprise(?:/|\b)",
-    re.IGNORECASE,
-)
-CJK = re.compile(
-    r"[\u1100-\u11ff\u2e80-\u33ff\u3400-\u4dbf\u4e00-\u9fff"
-    r"\uac00-\ud7af\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef\U00020000-\U000323af]"
-)
-LINK = re.compile(r"\]\(<?([^\s)>]+)>?(?:\s+[\"'][^)]*[\"'])?\)")
-URL = re.compile(r"(?:https?://|(?<!:)//)[^\s<>\"'`\)\]]+", re.IGNORECASE)
 
 
 def _parse_nested_string_scalar(raw_val, line_no):
@@ -155,7 +142,7 @@ def _extract_frontmatter_version(frontmatter):
     return version_val
 
 
-def validate(root):
+def validate_public(root):
     root = Path(root).resolve()
     errors = []
 
@@ -252,7 +239,7 @@ def validate(root):
                 if f"Skill release: {body_version}" not in after_h1[:100]:
                     problem(entry_rel, "expected 'Skill release: X.Y.Z' within 100 chars after '# Tripo Studio MCP'")
 
-        for raw_link in LINK.findall(text):
+        for raw_link in openai_zip.markdown_links(text):
             parsed = urlsplit(raw_link)
             if not parsed.scheme and not parsed.netloc and parsed.fragment:
                 problem(entry_rel, f"relative Skill link must omit #fragment: {raw_link}")
@@ -283,27 +270,11 @@ def validate(root):
         except (OSError, UnicodeError):
             problem(relative, "expected a readable text file")
             continue
-        if INTERNAL.search(unquote(text)):
-            problem(relative, "contains an internal link or test environment identifier")
-        if CJK.search(text) or CJK.search(unquote(text)):
-            problem(relative, "contains non-English CJK characters; keep public package text and examples in English")
-        for raw in URL.findall(text):
-            try:
-                url = urlsplit(raw)
-                github_repo = url.path.lower().split("/")[1:3]
-                allowed = raw in PUBLIC_EXACT_URLS or (url.scheme == "https" and url.hostname in PUBLIC_HOSTS
-                           and not (url.username or url.password or url.port)
-                           and (url.hostname != "github.com" or github_repo in (
-                               ["tripo-developer", "tripo-studio-mcp"],
-                               ["tripo-developer", "tripo-studio-mcp.git"],
-                           )))
-            except ValueError:
-                allowed = False
-            if not allowed:
-                problem(relative, "uses a URL outside the approved public destinations")
+        for error in openai_zip.public_text_errors(text):
+            problem(relative, error)
         if path.suffix != ".md":
             continue
-        for raw in LINK.findall(text):
+        for raw in openai_zip.markdown_links(text):
             url = urlsplit(raw)
             if url.scheme or url.netloc:
                 if url.scheme not in ("https", "mailto"):
@@ -314,11 +285,19 @@ def validate(root):
             if not target.is_relative_to(boundary) or not target.exists():
                 problem(relative, f"missing or out-of-package reference {raw}")
             elif url.fragment and target.is_file() and target.suffix == ".md":
-                headings = re.findall(r"^#{1,6}\s+(.+)$", target.read_text(encoding="utf-8"), re.MULTILINE)
-                anchors = {re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-")
-                           for heading in headings}
-                if unquote(url.fragment) not in anchors:
+                if unquote(url.fragment) not in openai_zip.markdown_anchors(target.read_text(encoding="utf-8")):
                     problem(relative, f"missing heading reference {raw}")
+    return errors
+
+
+def validate(root):
+    root = Path(root).resolve()
+    errors = validate_public(root)
+    # Check the actual upload layout without adding the directory version to Skill parity.
+    try:
+        openai_zip.build(root, check_only=True)
+    except (ValueError, OSError) as exc:
+        errors.append(f"openai-plugin: {exc}")
     return errors
 
 
@@ -358,8 +337,8 @@ def _run_self_tests():
     with tempfile.TemporaryDirectory(prefix="tripo-pkg-check-") as tmp:
         fx = Path(tmp).resolve()
         write_fixture(fx, "0.1.7")
-        if validate(fx):
-            raise AssertionError(f"expected clean fixture to pass, got {validate(fx)}")
+        if validate_public(fx):
+            raise AssertionError(f"expected clean fixture to pass, got {validate_public(fx)}")
 
         # 7-way drift checks: mutating any single one of the 7 version locations must fail validation.
         for manifest_rel in DIRECT_MANIFESTS:
@@ -367,14 +346,14 @@ def _run_self_tests():
             obj = json.loads((fx / manifest_rel).read_text(encoding="utf-8"))
             obj["version"] = "0.1.6"
             (fx / manifest_rel).write_text(json.dumps(obj), encoding="utf-8")
-            if not any("version parity" in e for e in validate(fx)):
+            if not any("version parity" in e for e in validate_public(fx)):
                 raise AssertionError(f"expected 7-way version drift failure for {manifest_rel}")
 
         write_fixture(fx, "0.1.7")
         mp = json.loads((fx / ".cursor-plugin/marketplace.json").read_text(encoding="utf-8"))
         mp["plugins"][0]["version"] = "0.1.6"
         (fx / ".cursor-plugin/marketplace.json").write_text(json.dumps(mp), encoding="utf-8")
-        if not any("version parity" in e for e in validate(fx)):
+        if not any("version parity" in e for e in validate_public(fx)):
             raise AssertionError("expected 7-way version drift failure for .cursor-plugin/marketplace.json")
 
         for bad_skill in (
@@ -390,7 +369,7 @@ def _run_self_tests():
         ):
             write_fixture(fx, "0.1.7")
             (fx / "skills/tripo-studio-mcp/SKILL.md").write_text(bad_skill, encoding="utf-8")
-            if not validate(fx):
+            if not validate_public(fx):
                 raise AssertionError(f"expected defect rejection for SKILL.md variant: {bad_skill!r}")
 
         for rel_target, bad_cjk_text in (
@@ -410,9 +389,48 @@ def _run_self_tests():
         ):
             write_fixture(fx, "0.1.7")
             (fx / rel_target).write_text(bad_cjk_text, encoding="utf-8")
-            errs = validate(fx)
+            errs = validate_public(fx)
             if not any("non-English CJK characters" in e for e in errs):
                 raise AssertionError(f"expected CJK rejection for {rel_target}, got {errs}")
+
+
+def _test_openai_zip(root):
+    with tempfile.TemporaryDirectory(prefix="tripo-zip-check-") as tmp:
+        fx = Path(tmp).resolve()
+        shutil.copytree(root / "openai-plugin", fx / "openai-plugin")
+        shutil.copytree(root / SKILL, fx / SKILL)
+        (fx / "assets").mkdir()
+        shutil.copyfile(root / "assets/logo.png", fx / "assets/logo.png")
+
+        first = openai_zip.build(fx, fx / "first.zip")
+        (fx / SKILL / ".DS_Store").touch()
+        second = openai_zip.build(fx, fx / "second.zip")
+        if first.read_bytes() != second.read_bytes():
+            raise AssertionError("OpenAI ZIP must be reproducible and omit Finder metadata")
+
+        (fx / SKILL / "extra.json").write_text("{}", encoding="utf-8")
+        for relative, old, new in (
+            (SKILL / "extra.json", "{}", "{invalid"),
+            ("openai-plugin/plugin.json", "tripo-studio", "wrong-plugin"),
+            ("openai-plugin/mcp.json", "studio-chatgpt", "wrong-client"),
+            ("openai-plugin/agents/openai.yaml", "streamable_http", "stdio"),
+            (SKILL / "references/workflows.md", "", "[Broken](../../outside.md)"),
+            (SKILL / "references/delivery.md", "", "[Broken](workflows.md#unknown)"),
+            (SKILL / "references/delivery.md", "", "devops.tripo3d.ai"),
+            (SKILL / "SKILL.md", "", "%E4%B8%AD"),
+        ):
+            path = fx / relative
+            original = path.read_text(encoding="utf-8")
+            path.write_text(original.replace(old, new, 1), encoding="utf-8")
+            try:
+                openai_zip.build(fx, check_only=True)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"expected OpenAI ZIP rejection for {relative}")
+            path.write_text(original, encoding="utf-8")
+        if (fx / "dist").exists():
+            raise AssertionError("--check-only created a dist directory")
 
 
 if __name__ == "__main__":
@@ -421,4 +439,6 @@ if __name__ == "__main__":
     errors = validate(root)
     if errors:
         sys.exit("\n".join(errors))
+    _test_openai_zip(root)
     print("Public Skill package checks passed")
+    print("OpenAI templates, ZIP checks and self-tests passed")
