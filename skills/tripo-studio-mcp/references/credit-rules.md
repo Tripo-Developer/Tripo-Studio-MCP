@@ -40,7 +40,9 @@ can afford the listed cost.
 | Segmentation | 40 | Member feature (Basic unavailable on MCP; no free trials via MCP) |
 | Triangle retopology | 5 | Distinguish from smart low-poly |
 | Quad retopology | Additional 5 on triangle retopology | 10 total for the two retopology components when applicable |
-| Smart low-poly | 30 | Basic unavailable; paid plans available |
+| Smart low-poly P1.0 (`P-v3.0-20260909`, default) | Additional 30 on 5/10 topology base | Total 35 (triangles) / 40 (quads) before Smart UV; charged once (mutually exclusive with P2.0); Basic+ available using credits when `smart_uv=false` |
+| Smart low-poly P2.0 (`P-v4.0-20261209`) | Additional 30 on 5/10 topology base | Total 35 (triangles) / 40 (quads) before Smart UV; charged once (mutually exclusive with P1.0); Starter+ paid subscribers only (Basic unavailable); defaults to 10000 faces when `face_limit` is omitted |
+| Smart UV (`smart_uv=true`) | Additional 20 on Smart low-poly | Applies when Smart Mesh / Smart low-poly is enabled (e.g., triangle P1.0/P2.0 + Smart UV = 55; quad P1.0/P2.0 + Smart UV = 60); Pro/Advanced/Max only (Basic/Starter unavailable) |
 | Texture style reference | 5 | Separate option; do not apply without that option |
 | PBR | 5 | Feature rule, not the total cost of a larger workflow |
 | Rigging/animation | 20 | Do not apply this row to every motion or retarget request |
