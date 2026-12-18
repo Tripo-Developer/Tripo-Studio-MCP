@@ -1,24 +1,21 @@
+<p align="center">
+  <img src="./assets/readme/hero.png" width="100%" alt="Tripo Studio MCP — Production 3D generation, refinement, rigging, and export directly from AI agents">
+</p>
+
 # Tripo Studio MCP
 
-Create, refine, rig, animate, and export 3D models with Tripo Studio directly from **Codex**, **Claude Code**, **Antigravity**, and other MCP-compatible clients.
+<p>
+  <a href="https://studio.tripo3d.ai/">Tripo Studio</a> ·
+  <a href="https://studio.tripo3d.ai/mcp">MCP Portal</a> ·
+  <a href="INSTALL.md">Install Guide</a> ·
+  <a href="skills/tripo-studio-mcp/references/credit-rules.md">Credit Rules</a> ·
+  <a href="https://www.tripo3d.ai/blog/tripo-studio-mcp">Blog</a> ·
+  <a href="https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-mcp">Skills.sh</a>
+</p>
 
-This repository packages the **companion Skill** and native plugin manifests for **Tripo Studio MCP**. Connect the remote MCP server to access Studio tools, and install the Skill so your agent follows Tripo Studio workflows, delivery rules, and recovery best practices.
+Create, refine, texture, rig, and export 3D assets directly from **Codex**, **Claude Code**, **Antigravity**, and other MCP-compatible agents using your personal Tripo Studio account.
 
-| Component | Value |
-| --- | --- |
-| **MCP Endpoint** | `https://msapi.tripo3d.ai/mcp` |
-| **Transport** | Streamable HTTP |
-| **Authentication** | OAuth 2.1 with Dynamic Client Registration (no API key or Client ID required) |
-| **Skill Package** | [`skills/tripo-studio-mcp/`](skills/tripo-studio-mcp/SKILL.md) ([Skills.sh](https://www.skills.sh/tripo-developer/tripo-studio-mcp/tripo-studio-mcp)) |
-
-## What you can do
-
-- **Generate 3D models** from text prompts, a single reference image, or multi-view images.
-- **Refine geometry and materials** with texturing, UV unwrapping, remeshing, low-poly conversion, and part segmentation.
-- **Rig and animate** models using text-to-motion or preset animations.
-- **Track and deliver assets** by polling tasks, fetching native previews/downloads, and importing or exporting files for game, animation, and design pipelines.
-
-Tool availability and costs depend on your Tripo Studio account plan and credits. See [Credit rules](skills/tripo-studio-mcp/references/credit-rules.md) for reference estimates.
+This repository packages the **companion Skill** and native plugin manifests for **Tripo Studio MCP** (`https://msapi.tripo3d.ai/mcp`, Streamable HTTP, OAuth 2.1 DCR — no API key or Client ID required).
 
 ## Quick start
 
@@ -30,13 +27,11 @@ Paste this prompt into an agent that can run setup commands:
 
 ### Option B: Manual setup
 
-1. **Install the Skill** (Node.js 22.20+ for the Skills CLI, or use your client's native plugin):
+1. **Install the Skill** (Node.js 22.20+ for the Skills CLI; add `-g` for a global user install):
 
    ```sh
    npx skills add Tripo-Developer/Tripo-Studio-MCP --skill tripo-studio-mcp
    ```
-
-   To target a specific client with the Skills CLI, pass `-a codex`, `-a claude-code`, or `-a antigravity` (add `-g` for a global user install), or use a native plugin:
 
    | Client | Native plugin install | Skills CLI target |
    | --- | --- | --- |
@@ -44,31 +39,54 @@ Paste this prompt into an agent that can run setup commands:
    | **Claude Code** | `/plugin marketplace add Tripo-Developer/Tripo-Studio-MCP` -> `/plugin install tripo-studio-mcp@tripo-studio` | `-a claude-code` |
    | **Antigravity** | `agy plugin install https://github.com/Tripo-Developer/Tripo-Studio-MCP` ([guide](INSTALL.md#antigravity)) | `-a antigravity` |
 
-   For other MCP-compatible clients, use the Skills CLI above or see the [installation guide](INSTALL.md). Choose either the Skills CLI or the native plugin per client to avoid duplicate Skill entries.
+   For **Cursor**, pass `-a cursor` to the Skills CLI or follow the [Cursor guide](INSTALL.md#cursor). For **Claude Web/Desktop**, **Kimi**, **Manus**, and other hosted or custom MCP clients (which may connect directly to MCP without local Skills), see [other MCP clients](INSTALL.md#connect-in-other-mcp-clients) and [Manus setup](INSTALL.md#connect-in-manus). Choose either the Skills CLI or the native plugin per client to avoid duplicate Skill entries.
 
-   > **Upgrading from an older version?** Skill releases prior to `0.1.9` (including unversioned installs) are deprecated, and earlier unversioned installs cannot detect newer releases automatically. Re-run the install or update command once to upgrade to `0.1.9` or later.
+   <details>
+   <summary>Using an unversioned Skill or a release before 0.1.9?</summary>
 
-2. **Connect to Tripo Studio MCP** at `https://msapi.tripo3d.ai/mcp` using OAuth and complete Tripo sign-in in your browser. See [Connect to Tripo Studio MCP](INSTALL.md#connect-to-tripo-studio-mcp) for client-specific commands.
+   Skill releases prior to `0.1.9` (including unversioned installs) are deprecated, and earlier unversioned installs cannot detect newer releases automatically. Re-run the install or update command once to upgrade to `0.1.9` or later.
 
-3. **Verify the connection** in a new session with a read-only prompt:
+   </details>
 
-   > Use the Tripo Studio MCP connection I just authorized to list up to two of my model assets and two of my recent model tasks.
+2. **Connect via OAuth** to `https://msapi.tripo3d.ai/mcp` and complete Tripo sign-in in your browser. See [Connect to Tripo Studio MCP](INSTALL.md#connect-to-tripo-studio-mcp) for client-specific commands.
 
-   Empty lists are valid for a new account as long as the tool calls succeed.
+3. **Verify in a new session** with a read-only prompt (empty lists are valid for a new account when both calls succeed):
 
-## Try your first model
+   > Use the Tripo Studio MCP connection I just authorized. List up to two of my model assets and two of my recent model tasks. Use read-only tools only.
 
-> Create a 3D toy robot with a white body, orange joints, and blue eyes. Apply textures and show me the finished model preview.
+   Verify the [Skill installation](INSTALL.md#verify-the-skill) separately if your client supports Skills.
 
-You can also attach a reference image and ask the agent to turn it into a textured 3D model.
+## Try your first 3D asset
 
-## Repository layout
+- **Text-to-3D with PBR textures:**
+  > Create a sculpted matte-ceramic mech helmet with brass trim and weathered PBR textures, then show me the finished model preview.
+- **Reference image to rigged Blender FBX:**
+  > Turn this attached character concept image into a textured 3D model, auto-rig it for Blender, and export an FBX with embedded textures.
+- **Optimize an existing 3D model:**
+  > Reduce this textured character to a game-ready low-poly mesh, preserve its materials, and export it as an FBX for Unity.
 
-- [`INSTALL.md`](INSTALL.md) — Detailed setup, OAuth connection, update, and uninstall steps per client.
-- [`skills/tripo-studio-mcp/`](skills/tripo-studio-mcp/SKILL.md) — Core Skill entry point and task references.
-- `plugin.json`, `.claude-plugin/`, `.antigravity-plugin/` — Native plugin manifests kept in version sync with releases.
+## 3D production pipeline
 
-## Support
+<p align="center">
+  <img src="./assets/readme/pipeline.svg" width="100%" alt="Tripo Studio MCP 5-stage 3D production pipeline: Generate, Refine, Materials, Animate, and Deliver">
+</p>
 
-- **Skill, plugin, or documentation issues:** Open a [GitHub issue](https://github.com/Tripo-Developer/Tripo-Studio-MCP/issues) with your client version, install method, and error message. Never post tokens, signed URLs, or private assets.
-- **Sign-in, account, credit, or task issues:** Contact [Tripo support](mailto:support@tripo3d.ai) with the task ID or error code if available.
+- **Generate** — Text-to-3D, single-image, and multi-view generation (`HD` and `Smart Mesh P1`/`P2`), plus 4-view image prep, upscaling, and splitting.
+- **Refine** — Remesh untextured whole models, reduce polygon counts with Smart Low-Poly, and segment or complete individual parts.
+- **Materials** — Text, image, and multi-view texturing (higher resolutions subject to plan eligibility), PBR map generation, smart UV unwrapping, and texture upscaling.
+- **Animate** — Auto-rigging for common DCC and game-engine skeletons (including Blender, Unity, Unreal, Mixamo, and VRM), text-to-motion, and preset retargeting.
+- **Deliver** — Import (`GLB`, `GLTF`, `FBX`, `OBJ`, `STL`, `USDZ`, `3MF`, `ZIP`) and export (`GLB`, `FBX` with Blender/3ds Max/Mixamo presets, `USDZ`, `OBJ`, `STL`, `3MF`) with async task tracking and idempotent recovery (**Track & Recover**).
+
+Tool availability and credit consumption follow your personal Tripo Studio plan. See [Credit rules](skills/tripo-studio-mcp/references/credit-rules.md) for reference estimates.
+
+## Documentation & support
+
+| Resource | Purpose |
+| --- | --- |
+| [`INSTALL.md`](INSTALL.md) | Client setup, OAuth connection, update, and uninstall steps |
+| [`SKILL.md`](skills/tripo-studio-mcp/SKILL.md) | Core Skill instructions and tool routing |
+| [`workflows.md`](skills/tripo-studio-mcp/references/workflows.md) · [`delivery.md`](skills/tripo-studio-mcp/references/delivery.md) | Multi-step 3D pipelines, export presets, and Blender Meshopt guidance |
+| [`credit-rules.md`](skills/tripo-studio-mcp/references/credit-rules.md) | Plan gates and credit cost reference estimates |
+| [Product Docs](https://www.tripo3d.ai/product-doc) · [Help Center](https://www.tripo3d.ai/help) | Tripo Studio platform documentation and FAQs |
+| [GitHub Issues](https://github.com/Tripo-Developer/Tripo-Studio-MCP/issues) | Skill, plugin, or doc bugs (never post tokens, signed URLs, or private assets) |
+| [Tripo Support](mailto:support@tripo3d.ai) | Sign-in, account, credit, or task ID issues |

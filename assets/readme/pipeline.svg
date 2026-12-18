@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="236" viewBox="0 0 1200 236" role="img" aria-labelledby="pipeline-title pipeline-desc">
+  <title id="pipeline-title">Tripo Studio MCP 5-Stage 3D Production Pipeline</title>
+  <desc id="pipeline-desc">Five-stage 3D production workflow: Generate, Refine, Materials, Animate, and Deliver.</desc>
+
+  <!-- Canvas -->
+  <rect x="0.5" y="0.5" width="1199" height="235" rx="16" fill="#0B0C0E" stroke="#262B36" stroke-width="1"/>
+
+  <!-- Header row -->
+  <rect x="36" y="28" width="12" height="12" rx="2.5" fill="#F9CF00"/>
+  <text x="58" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="17" font-weight="600" letter-spacing="1.4" fill="#F5F7FA">3D PRODUCTION PIPELINE</text>
+
+  <!-- Stage 01: Generate -->
+  <g>
+    <rect x="36" y="68" width="208" height="136" rx="12" fill="#14171D" stroke="#262B36" stroke-width="1"/>
+    <text x="52" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="20" font-weight="700" fill="#F9CF00">01</text>
+    <text x="52" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#F5F7FA">Generate</text>
+    <text x="52" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="500" fill="#C4CBD6">Text · Image · 4-View</text>
+  </g>
+
+  <!-- Connector 1 -> 2 -->
+  <path d="M 251 128 L 259 136 L 251 144" fill="none" stroke="#F9CF00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Stage 02: Refine -->
+  <g>
+    <rect x="266" y="68" width="208" height="136" rx="12" fill="#14171D" stroke="#262B36" stroke-width="1"/>
+    <text x="282" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="20" font-weight="700" fill="#F9CF00">02</text>
+    <text x="282" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#F5F7FA">Refine</text>
+    <text x="282" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#C4CBD6">Remesh · Segment</text>
+  </g>
+
+  <!-- Connector 2 -> 3 -->
+  <path d="M 481 128 L 489 136 L 481 144" fill="none" stroke="#F9CF00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Stage 03: Materials -->
+  <g>
+    <rect x="496" y="68" width="208" height="136" rx="12" fill="#14171D" stroke="#262B36" stroke-width="1"/>
+    <text x="512" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="20" font-weight="700" fill="#F9CF00">03</text>
+    <text x="512" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#F5F7FA">Materials</text>
+    <text x="512" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#C4CBD6">PBR · UV · 2K–8K</text>
+  </g>
+
+  <!-- Connector 3 -> 4 -->
+  <path d="M 711 128 L 719 136 L 711 144" fill="none" stroke="#F9CF00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Stage 04: Animate -->
+  <g>
+    <rect x="726" y="68" width="208" height="136" rx="12" fill="#14171D" stroke="#262B36" stroke-width="1"/>
+    <text x="742" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="20" font-weight="700" fill="#F9CF00">04</text>
+    <text x="742" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#F5F7FA">Animate</text>
+    <text x="742" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#C4CBD6">Auto-Rig · Motion</text>
+  </g>
+
+  <!-- Connector 4 -> 5 -->
+  <path d="M 941 128 L 949 136 L 941 144" fill="none" stroke="#F9CF00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Stage 05: Deliver -->
+  <g>
+    <rect x="956" y="68" width="208" height="136" rx="12" fill="#14171D" stroke="#262B36" stroke-width="1"/>
+    <text x="972" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="20" font-weight="700" fill="#F9CF00">05</text>
+    <text x="972" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#F5F7FA">Deliver</text>
+    <text x="972" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#C4CBD6">Export · Track</text>
+  </g>
+</svg>

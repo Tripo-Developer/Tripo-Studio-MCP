@@ -1,0 +1,16 @@
+Create a serious, architectural 3D Digital Content Creation (DCC) studio product render derived directly from the interlocking geometric V-cradle and golden T-crown emblem in the reference image (assets/logo.png).
+
+Composition & Camera:
+- Single sculptural 3D geometric form floating in clean three-quarter isometric perspective, centered with generous dark breathing room on all four edges (especially left, top, right, bottom margins) so nothing is cropped.
+- Serious industrial precision aesthetic suitable for Blender, Maya, or Unreal Engine technical artists.
+
+Material & Mesh Transition:
+- Smooth split/transition across the 3D sculpture: the left-rear portion reveals crisp architectural quad-wireframe topology (fine luminous neutral-silver wireframe lines and subtle #F9CF00 gold edge-flow lines), seamlessly transitioning toward the front-right into solid machined brushed dark-obsidian carbon metal (the V-cradle in matte anodized titanium-obsidian and satin off-white ceramic edge) and machined satin #F9CF00 Tripo Gold anodized metallic PBR surfaces (the T-crown).
+- Subtle crisp specular rim lighting along beveled chamfered edges.
+
+Background & Framing:
+- Solid, clean dark studio obsidian background (#0B0C0E) with soft falloff to pure #0B0C0E on all four edges so it blends seamlessly onto a #0B0C0E canvas without harsh borders.
+- Minimal, calm, high-contrast studio lighting.
+
+Strict Exclusions:
+- STRICTLY ZERO text, ZERO letters, ZERO numbers, ZERO typography, ZERO UI widgets, ZERO watermarks, ZERO logos in corners, ZERO particles/sparkles/lens flares, ZERO glossy cartoon SaaS aesthetics.
