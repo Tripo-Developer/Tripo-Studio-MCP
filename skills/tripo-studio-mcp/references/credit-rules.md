@@ -15,14 +15,18 @@ permissions and allowances are not evidence of the current account's tier.
 
 | Operation | Reference base credits | Plan conditions |
 | --- | --- | --- |
-| Text or single-image HD v3.5 (`v3.5-20261108`) | 30 | Basic and paid plans marked available |
+| HD v3.5 (`v3.5-20261108`) from text | 35 | Basic and paid plans marked available |
+| Single-image HD v3.5 (`v3.5-20261108`) | 30 | Basic and paid plans marked available |
 | Multiview HD v3.5 (`v3.5-20261108`) | 30 | Basic unavailable; paid plans available |
-| Text or single-image HD v2.5/v3.0/v3.1 | 15 | Basic and paid plans marked available |
+| HD v2.5/v3.0/v3.1 from text | 20 | Basic and paid plans marked available |
+| Single-image HD v2.5/v3.0/v3.1 | 15 | Basic and paid plans marked available |
 | Multiview HD, same three versions | 15 | Basic unavailable; paid plans available |
-| Text or single-image Smart Mesh P1 | 35 | Basic and paid plans marked available |
+| Smart Mesh P1 from text | 40 | Basic and paid plans marked available |
+| Single-image Smart Mesh P1 | 35 | Basic and paid plans marked available |
 | Multiview Smart Mesh P1 | 35 | Basic unavailable; paid plans available |
 | Text, image or multiview Smart Mesh P2 | 100 | Paid plans available; Basic unavailable on MCP (no free trials via MCP) |
 
+For `tripo_text_to_model`, the listed base price includes the text prompt.
 Use P1/P2 aliases only when supported by the connected schema; see
 [Generation](workflows.md). Do not assume a trial is unused or that an account
 can afford the listed cost.
@@ -78,9 +82,9 @@ and membership/trial conditions. If texture resolution is unspecified, do not
 invent one to give a single total. State that this is a reference rule, not the
 account's final charge, then stop without tools or a submission offer.
 
-A supported component calculation can be explained: HD v3.1 base 15 + 2K texture 10
-= **25 reference credits**, assuming those are the selected components with no
-other add-ons or allowances. Do not apply that sum to an unspecified request.
+For HD v3.1 with only a 2K texture, estimate **30 credits** from text (20 + 10)
+or **25 credits** from a single image (15 + 10). If the input is unspecified,
+give both estimates or ask which input the user will provide.
 A hard account-specific spending cap still needs verification/enforcement that
 this static reference cannot provide. Monthly plan credit grants are allocations,
 not the user's current balance; they cannot establish whether a write is affordable.
