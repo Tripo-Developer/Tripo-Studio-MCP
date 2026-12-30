@@ -14,7 +14,7 @@ references below relative to the installed `SKILL.md` directory.
 
 | Request | Reference |
 | --- | --- |
-| Four-view modeling, selective part edits, or animated exports | [Workflows](references/workflows.md) |
+| Four-view modeling, selective part edits, rigging, or animated exports | [Workflows](references/workflows.md) |
 | Local file transfers or Blender compatibility | [Delivery](references/delivery.md) |
 | Credit estimates and plan requirements | [Credit rules](references/credit-rules.md) |
 
