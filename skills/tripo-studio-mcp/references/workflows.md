@@ -40,6 +40,12 @@ For completion of **all** parts, call `tripo_complete_model` directly without
 
 ## Rig, select a preset and bake an animation
 
+Use the face limit in the connected `tripo_rig_model` description. If the
+model is known to exceed it, pause and recommend retopology to bring the
+mesh within the limit. Wait for the user's approval before reducing the mesh.
+If the actual count is unknown, proceed normally. A requested `face_limit`
+is only a target.
+
 1. Call `tripo_rig_model` with the subject's `topology` and the requested rig
    `spec`. Keep the new rigged model ID from `task.model_ids` for both
    retargeting and export.
